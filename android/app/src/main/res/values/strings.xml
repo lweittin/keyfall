@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">midee</string>
+    <string name="title_activity_main">midee</string>
+    <string name="package_name">com.wizard.midee</string>
+    <string name="custom_url_scheme">com.wizard.midee</string>
+</resources>
