@@ -66,6 +66,7 @@ class PlayAlongExercise implements Exercise {
     this.hudOpts = {
       engine: this.engine,
       onToggleLoop: () => this.toggleLoop(),
+      onSkipNote: () => this.skipToNextNote(),
     }
     this.harness = createExerciseHarness({
       hud: this.hud,
@@ -212,6 +213,30 @@ class PlayAlongExercise implements Exercise {
 
   private stepSpeed(delta: number): void {
     this.engine.setSpeedPreset(cycleSpeedPreset(this.engine.state.speedPct, delta))
+  }
+
+  // Practice without a MIDI keyboard. Plays the notes the roll is waiting on
+  // through the same input bus a real key press uses, so sound, keyboard
+  // highlight and scoring behave exactly as if you had pressed the keys.
+  private skipToNextNote(): void {
+    const practice = this.engine.practice
+    const step = practice.peekNextStep()
+    if (!step) return
+    const { clock, input } = this.ctx.services
+    if (!practice.isWaiting) {
+      // Park the playhead just before the chord so the engine accepts it.
+      this.engine.seek(Math.max(0, step.time - 0.02))
+    }
+    const pitches = [...step.pitches]
+    const clockTime = clock.currentTime
+    for (const pitch of pitches) {
+      input.emitNoteOn({ pitch, velocity: 0.8, clockTime }, 'touch')
+    }
+    window.setTimeout(() => {
+      for (const pitch of pitches) {
+        input.emitNoteOff({ pitch, velocity: 0, clockTime: clock.currentTime }, 'touch')
+      }
+    }, 180)
   }
 
   private onCleanPass(): void {

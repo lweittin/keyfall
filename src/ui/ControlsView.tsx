@@ -486,10 +486,28 @@ export function HudView(props: HudProps) {
             id="hud-speed-val"
             data-off={props.speed() === 1 ? undefined : ''}
             aria-label={t('hud.aria.speed')}
-            onClick={(e) => props.onSpeed(stepSpeedPreset(props.speed(), e.shiftKey ? -1 : 1))}
+            onClick={() => props.onSpeed(1)}
           >
             {props.speedLabel()}
           </button>
+          {/* Slider for fine control; the chip shows the value and resets to 1x.
+              The 1x notch is magnetic. No data-tip here: the group already has one. */}
+          <input
+            type="range"
+            id="hud-speed"
+            class="mini-slider"
+            min="0.25"
+            max="2"
+            step="0.05"
+            value={props.speed()}
+            style={{ '--pct': `${((props.speed() - 0.25) / 1.75) * 100}%`, width: '96px' }}
+            aria-label={t('hud.aria.speed')}
+            onInput={(e) => {
+              const v = snapTo(parseFloat(e.currentTarget.value), 1, 0.04)
+              e.currentTarget.value = String(v)
+              props.onSpeed(v)
+            }}
+          />
         </div>
 
         <div class="hud-divider hud-group--transport" />

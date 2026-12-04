@@ -46,6 +46,7 @@ const WAIT_GLYPH =
 export interface PlayAlongHudOptions {
   engine: PlayAlongEngine
   onToggleLoop: () => void
+  onSkipNote?: () => void
 }
 
 // Always-visible score panel.
@@ -384,6 +385,16 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
             }
           >
             {formatSpeed(engine.state.speedPct / 100)}
+          </button>
+
+          <button
+            class="pa-hud__speed-chip"
+            type="button"
+            data-tip="Play the next note for me"
+            aria-label="Next note"
+            onClick={() => props.onSkipNote?.()}
+          >
+            Next note ▶
           </button>
 
           <fieldset class="pa-hud__segmented" aria-label={t('learn.pa.handsAria')}>

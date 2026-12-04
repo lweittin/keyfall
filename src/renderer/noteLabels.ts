@@ -60,7 +60,7 @@ const TEXT_PAD_X = 3
 // the bar edges by a hair. The pill is a dark translucent shape over a
 // near-black background, so the overhang is all but invisible — the badge
 // only reads where it overlaps the bar.
-const MAX_PILL_OVERHANG_X = 2
+const MAX_PILL_OVERHANG_X = 6
 const MIN_TEXT_PAD_X = 1
 
 // Pill width for a bar, or 0 when the label can't fit. Prefers the comfortable
