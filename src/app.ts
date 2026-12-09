@@ -14,40 +14,18 @@ import { booleanPersisted, idPersisted, numberPersisted } from './core/persisten
 import { forgetRecent, readRecentMidi, rememberRecent } from './core/recentMidi'
 import { fetchSampleMidi, getSample } from './core/samples'
 import type { AppServices } from './core/services'
-// VideoExporter pulls Mediabunny; OfflineAudioRenderer pulls Tone + instruments.
-// Both are dynamic-imported from startExport(). Import order matters: load the
-// offline-audio module first when audio is needed — do not block Tone on the
-// heavy VideoExporter chunk (see Promise.all removal below).
-import { downloadBlob } from './export/download'
-import { encoderPrewarmMs, prewarmVideoEncoder } from './export/encoderWarmup'
-import {
-  exportFraming,
-  pitchSignature,
-  resolveExportBitrate,
-  resolveExportRender,
-  trimAudioBuffer,
-} from './export/exportMath'
-// Dependency-free (no Mediabunny): the boot sweep and the storage error type.
-import {
-  ExportStorageError,
-  type MemorySinkReason,
-  type OutputSinkKind,
-  sweepExportFiles,
-} from './export/opfsExports'
-import type { ExportStage, VideoExporter } from './export/VideoExporter'
-import { audioBufferToWav } from './export/wav'
+import { pitchSignature } from './export/exportMath'
 import { setLocale, t } from './i18n'
 import { CaptureFanout } from './midi/CaptureFanout'
 import { ComputerKeyboardInput } from './midi/ComputerKeyboardInput'
 import { LiveLooper, type LiveLooperState } from './midi/LiveLooper'
 import { LiveNoteStore } from './midi/LiveNoteStore'
 import type { CapturedEvent } from './midi/MidiEncoding'
-import { encodeCapturedEvents, midiFileToBytes, triggerMidiDownload } from './midi/MidiEncoding'
+import { encodeCapturedEvents, triggerMidiDownload } from './midi/MidiEncoding'
 import { MidiInputManager } from './midi/MidiInputManager'
 import { SessionRecorder } from './midi/SessionRecorder'
 import { sessionToMidiFile } from './midi/SessionToMidi'
 import type { LearnController } from './modes/LearnController'
-import { setNextLiveOpts } from './modes/LiveMode'
 import { MODE_CAPTURES_LIVE, type ModeContext } from './modes/ModeController'
 import { PianoRollRenderer } from './renderer/PianoRollRenderer'
 import { ALL_PARTICLE_STYLES, PARTICLE_STYLES, type ParticleStyle } from './renderer/particleStyles'
@@ -56,9 +34,7 @@ import type { AppMode, AppStore } from './store/state'
 import { watch } from './store/watch'
 import {
   categorizeMidiDevice,
-  clearExportInflight,
   consumeInterruptedExport,
-  markExportInflight,
   midiLoadErrorType,
   track,
   trackActivation,
@@ -66,18 +42,11 @@ import {
   trackEventSettled,
   trackMidiLoaded,
   trackMidiLoadFailed,
-  webglRendererName,
 } from './telemetry'
 import { ChordOverlay } from './ui/ChordOverlay'
 import { Controls } from './ui/Controls'
 import { CustomizeMenu } from './ui/CustomizeMenu'
 import { DropZone } from './ui/DropZone'
-// Modal classes that the user only reaches on demand (Record button, file
-// picker, post-session card) are dynamic-imported in ensureXModal() helpers
-// below so their JSX stays out of the initial bundle. The static side keeps
-// the type imports for signatures.
-import type { ExportSettings } from './ui/ExportModal'
-import { THROUGHPUT_KEY, throughputFrom } from './ui/exportSettings'
 import { InstrumentMenu } from './ui/InstrumentMenu'
 import { KeyboardResizer } from './ui/KeyboardResizer'
 import type { SessionAction } from './ui/PostSessionModal'
@@ -128,42 +97,6 @@ export class App {
   )
   private controls!: Controls
   trackPanel!: TrackPanel
-  private exportHandle = lazyHandle(() =>
-    import('./ui/ExportModal').then(({ ExportModal }) => {
-      const m = new ExportModal(this.overlay, {
-        pieceDuration: () => this.store.state.loadedMidi?.duration ?? 0,
-        canvasSize: () => this.renderer.canvasSize,
-        piece: () => this.store.state.loadedMidi,
-        instrumentName: () => t(INSTRUMENTS[this.instrumentIndex]!.nameKey),
-        // One real frame at the chosen size/framing, a quarter into the piece
-        // so there are notes on screen.
-        renderPreview: (settings, maxWidth) => {
-          const midi = this.store.state.loadedMidi
-          if (!midi) return Promise.resolve(null)
-          // Same fixed-logical-stage plan the real export uses, so the
-          // preview's proportions match the file the user gets.
-          const plan = resolveExportRender(settings.resolution, {
-            width: window.innerWidth,
-            height: window.innerHeight,
-            resolution: this.renderer.canvasSize.resolution,
-          })
-          return this.renderer.renderPreview({
-            width: plan.logicalWidth,
-            height: plan.logicalHeight,
-            // Layout depends only on the logical size, so render no denser
-            // than the thumbnail needs — a 4K preview is a 640px picture.
-            resolution: Math.min(plan.resolution, maxWidth / plan.logicalWidth),
-            time: midi.duration * 0.25,
-            maxWidth,
-            ...exportFraming(settings, midi),
-          })
-        },
-      })
-      m.onStart = (settings) => void this.startExport(settings)
-      m.onCancel = () => this.cancelExport()
-      return m
-    }),
-  )
   // Captured in init() so the lazy ensureXModal() helpers can construct
   // without re-querying the DOM.
   private overlay!: HTMLElement
@@ -193,7 +126,6 @@ export class App {
   )
   private modeContext!: ModeContext
   private loadingEl: HTMLElement | null = null
-  private currentExporter: VideoExporter | null = null
   // Throttle chord recomputation: only run when at least this many ms have
   // passed since the last call, OR the active-pitch set materially changed.
   private chordLastRunMs = 0
@@ -367,7 +299,7 @@ export class App {
           void this.loadMidi(file, source)
         }
       },
-      () => this.enterLiveMode(),
+      undefined,
       (sampleId) => {
         if (this.store.state.mode === 'learn') {
           void this.ensureLearnController().then((c) => c.loadSample(sampleId))
@@ -395,14 +327,7 @@ export class App {
       onZoom: (pps) => this.renderer.setZoom(pps),
       onTranspose: (semitones) => this.applyTranspose(semitones),
       onThemeCycle: () => this.cycleTheme(),
-      onMidiConnect: () => void this.connectMidi(),
       onOpenTracks: () => this.trackPanel.toggle(),
-      onRecord: () => {
-        // First-time vs repeat opens are derivable in PostHog funnels via
-        // "first occurrence per user" — no need for a duplicate event.
-        track('export_opened', { has_midi: this.store.state.loadedMidi !== null })
-        void this.openExportModal()
-      },
       onOpenFile: () => this.openFilePicker(),
       onModeRequest: (mode) => this.requestMode(mode),
       onLearnThis: () => this.enterLearnWithCurrentMidi(),
@@ -581,14 +506,10 @@ export class App {
     // rather than surfacing unhandled rejections.
     const prefetch = (p: Promise<unknown>) => p.catch(() => {})
     whenIdle(() => {
-      prefetch(import('./ui/ExportModal'))
       prefetch(import('./ui/PostSessionModal'))
       prefetch(import('./ui/MidiPickerModal'))
     })
     whenIdle(() => prefetch(import('./modes/LearnController')))
-    // Other sessions' stale OPFS export files (killed tabs, old downloads).
-    // Never rejects; a no-op where OPFS export isn't available.
-    whenIdle(() => void sweepExportFiles())
 
     this.controls.updateMidiStatus(this.midiInput.status.value, '')
     this.dropzone.updateMidiStatus(this.midiInput.status.value, '')
@@ -810,8 +731,10 @@ export class App {
   private handleLiveNoteOn(evt: BusNoteEvent): void {
     if (this.store.state.status === 'exporting') return
     const mode = this.store.state.mode
+    // Live mode is cut from this build: a key pressed on the home screen
+    // does nothing (noteOff ignores home too, so nothing gets stuck).
+    if (mode === 'home') return
     const captures = MODE_CAPTURES_LIVE[mode]
-    if (mode === 'home') this.enterLiveMode(false)
 
     if (!this.firstLiveNoteLogged) {
       this.firstLiveNoteLogged = true
@@ -861,8 +784,8 @@ export class App {
     const pitch = this.renderer.pitchAtClientPoint(e.clientX, e.clientY)
     if (pitch === null) return
 
+    if (this.store.state.mode === 'home') return
     this.primeInteractiveAudio()
-    if (this.store.state.mode === 'home') this.enterLiveMode(false)
     ;(e.target as Element).setPointerCapture?.(e.pointerId)
     e.preventDefault()
 
@@ -897,27 +820,6 @@ export class App {
     const pitch = this.activeMouseNote
     this.activeMouseNote = null
     this.inputBus.emitNoteOff({ pitch, velocity: 0, clockTime: this.clock.currentTime }, 'touch')
-  }
-
-  private async connectMidi(): Promise<void> {
-    this.primeInteractiveAudio()
-    // Once a user denies the prompt, browsers remember the choice and
-    // `requestMIDIAccess()` resolves silently — clicking the button again
-    // does nothing visible. Detect that case and surface a help message
-    // so the user knows they need to reset the permission via the browser
-    // (lock icon → Site settings → MIDI devices → Allow).
-    const wasBlocked = this.midiInput.status.value === 'blocked'
-    track('midi_permission_requested', { was_blocked: wasBlocked })
-    const ok = await this.midiInput.requestAccess()
-    if (ok) {
-      track('midi_permission_granted')
-      return
-    }
-    if (this.midiInput.status.value === 'blocked') {
-      track('midi_permission_denied', { was_blocked: wasBlocked })
-      const msg = wasBlocked ? t('error.midi.permissionBlocked') : t('error.midi.permissionDenied')
-      this.showError(msg)
-    }
   }
 
   private async autoConnectMidi(): Promise<void> {
@@ -1041,8 +943,6 @@ export class App {
         this.renderer.loadMidi(previousMidi)
         this.trackPanel.render(previousMidi)
         this.dropzone.hide()
-      } else if (previousMode === 'live') {
-        this.enterLiveMode(false)
       } else if (previousMode === 'home') this.enterHomeMode()
       else this.store.setState('status', 'ready')
       const msg =
@@ -1126,420 +1026,6 @@ export class App {
     this.customizeMenu?.setParticle(this.particleIndex)
   }
 
-  private async startExport(settings: ExportSettings): Promise<void> {
-    const midi = this.store.state.loadedMidi
-    if (!midi || this.store.state.mode !== 'play') return
-    // startExport only fires from ExportModal's onStart callback, so the
-    // modal exists. Capture the live ref once so progress/close calls below
-    // don't need optional-chaining ceremony.
-    const exportModal = this.exportHandle.peek()
-    if (!exportModal) return
-
-    const exportStartedAt = performance.now()
-    // One settings shape shared across started / completed / failed so the
-    // funnel can be sliced by social-format settings without a join. `stage`
-    // is advanced as the pipeline progresses and reported on failure.
-    // Hardware fields are the join key for "which devices fail/crawl" — the
-    // 90d data showed completion rates of 90% (Mac) down to 0% (Linux) with
-    // no way to correlate against device capability.
-    const nav = navigator as Navigator & { deviceMemory?: number }
-    const isVideoOutput = settings.output === 'av' || settings.output === 'video-only'
-    // Fixed LOGICAL stage + a `resolution` multiplier for the pixels. Every
-    // renderer constant (keyboard height, glow, line widths) is in logical px,
-    // so sizing the logical canvas to 4K would shrink the whole layout instead
-    // of sharpening it. Resolved once here so telemetry reports the same pixel
-    // size the encoder will actually see.
-    const renderPlan = isVideoOutput
-      ? resolveExportRender(settings.resolution, {
-          width: window.innerWidth,
-          height: window.innerHeight,
-          resolution: this.renderer.canvasSize.resolution,
-        })
-      : null
-    const planPixels = renderPlan
-      ? {
-          width: Math.round(renderPlan.logicalWidth * renderPlan.resolution),
-          height: Math.round(renderPlan.logicalHeight * renderPlan.resolution),
-        }
-      : null
-    const exportBase = {
-      output: settings.output,
-      resolution: settings.resolution,
-      fps: settings.fps,
-      focus: settings.focus,
-      speed: settings.speed,
-      midi_duration_s: Math.round(midi.duration),
-      hardware_concurrency: nav.hardwareConcurrency ?? null,
-      device_memory: nav.deviceMemory ?? null,
-      export_w: planPixels?.width ?? null,
-      export_h: planPixels?.height ?? null,
-      // What the frame costs on this device: the GPU, and the look (theme
-      // sets the glow — about half the render on weak GPUs — particles and
-      // labels add draw work; instrument sets the offline audio render).
-      gpu: webglRendererName(),
-      theme: THEMES[this.themeIndex]?.id ?? null,
-      particles: PARTICLE_STYLES[this.particleIndex]?.id ?? null,
-      note_labels: this.noteLabelsOn,
-      instrument: INSTRUMENTS[this.instrumentIndex]?.id ?? null,
-    }
-    let exportStage: 'serialize' | 'audio_render' | 'video_encode' = 'serialize'
-
-    track('export_started', exportBase)
-    trackActivation('export_started')
-
-    // MIDI-only output skips all render/encode work — just re-serialise the
-    // loaded MidiFile to .mid bytes. Especially useful after "Open in file
-    // mode" from a live session, where the raw .mid was never downloaded.
-    if (settings.output === 'midi') {
-      // The only "download MIDI" path for a loaded file, and the one place
-      // that must NOT follow the derive step: transpose is a playback
-      // setting, so the .mid the user gets back carries the pitches their
-      // file actually contained. Audio/video below deliberately
-      // export `midi` — the derived file is what you hear and see.
-      const bytes = await midiFileToBytes(this.store.state.sourceMidi ?? midi)
-      triggerMidiDownload(bytes, `${sanitiseFilename(midi.name)}.mid`)
-      exportModal.close()
-      this.showSuccess(`↓ ${sanitiseFilename(midi.name)}.mid`)
-      track('export_completed', {
-        ...exportBase,
-        elapsed_ms: Math.round(performance.now() - exportStartedAt),
-      })
-      return
-    }
-
-    // Progress fan-out: drive the modal AND keep crash forensics fresh. The
-    // localStorage marker is rewritten on stage changes and every ≥10% of
-    // stage progress; if the tab dies mid-export, the next boot reports the
-    // last persisted position via export_interrupted (see init()).
-    let lastStage: ExportStage | 'start' = 'start'
-    let lastPct = 0
-    let lastPersistedPct = -1
-    // Where the current attempt's MP4 is being assembled (OPFS file or memory;
-    // see opfsExports.ts). Boxed like codecInfo below: set in a callback.
-    // Rides the in-flight marker so export_interrupted says which one died.
-    const sinkInfo: { current: { kind: OutputSinkKind; reason: MemorySinkReason | null } | null } =
-      { current: null }
-    const onExportProgress = (stage: ExportStage, pct: number): void => {
-      if (stage !== lastStage || pct - lastPersistedPct >= 0.1) {
-        lastPersistedPct = pct
-        markExportInflight({
-          stage,
-          pct: Math.round(pct * 100) / 100,
-          output: settings.output,
-          resolution: settings.resolution,
-          fps: settings.fps,
-          ts: Date.now(),
-          sink: sinkInfo.current?.kind ?? null,
-        })
-      }
-      lastStage = stage
-      lastPct = pct
-      exportModal.updateProgress(stage, pct)
-    }
-    markExportInflight({
-      stage: 'start',
-      pct: 0,
-      output: settings.output,
-      resolution: settings.resolution,
-      fps: settings.fps,
-      ts: Date.now(),
-    })
-
-    // Which encoder plan is live (for failure telemetry — on success the
-    // exporter returns the same info in its stats). Boxed because it's only
-    // ever assigned inside the onPlan callback, which TS's narrowing can't see.
-    const codecInfo: { current: { codec: string; hw: string; attempts: number } | null } = {
-      current: null,
-    }
-
-    const wasPlaying = this.store.state.status === 'playing'
-    // Snapshot the playhead so we can restore position after export instead of
-    // snapping back to t=0.
-    const resumeAt = this.clock.currentTime
-    this.clock.pause()
-    this.liveNotes.reset()
-    this.synth.liveReleaseAll()
-    this.store.setState('status', 'exporting')
-    this.synth.pause()
-    // The metronome schedules clicks on its own look-ahead timer against the
-    // *global* Tone context — left running, it would keep scheduling straight
-    // through OfflineAudioRenderer's setContext() swap into the offline
-    // render. Stop it for the duration; restored in the finally below.
-    const metronomeWasRunning = this.metronome.running.value
-    this.metronome.stop()
-    this.renderer.pauseAutoRender()
-
-    // A lost WebGL context mid-export (typical on weak GPUs at 4K) previously
-    // produced either black frames or an opaque encoder error. Fail fast with
-    // a distinct error instead; the flag overrides the AbortError that
-    // cancel() raises so this is reported as a failure, not a user cancel.
-    let glContextLost = false
-    const onGlContextLost = (e: Event): void => {
-      e.preventDefault()
-      glContextLost = true
-      this.currentExporter?.cancel()
-    }
-    this.renderer.canvas.addEventListener('webglcontextlost', onGlContextLost)
-
-    const needsVideo = settings.output !== 'audio-only'
-    const needsAudio = settings.output !== 'video-only'
-
-    // Only resize the canvas when we're actually rendering video (renderPlan is
-    // null otherwise). Always resize — and always restore in the finally —
-    // rather than diffing against the current canvas: a same-pixel-size canvas
-    // can still need a different logical size / resolution pair.
-    const originalCanvas = this.renderer.canvasSize
-    if (renderPlan) {
-      this.renderer.resize(renderPlan.logicalWidth, renderPlan.logicalHeight, renderPlan.resolution)
-    }
-
-    // Snapshot viewport state so we can restore after export. Vertical/Square
-    // exports optionally zoom onto the piece's pitch range + override scroll
-    // speed for a more cinematic feel; landscape exports leave both untouched.
-    const originalPps = this.renderer.currentPixelsPerSecond
-    const originalRange = this.renderer.pitchRange
-    const framing = needsVideo ? exportFraming(settings, midi) : {}
-    let pitchChanged = false
-    let ppsChanged = false
-    if (framing.pitchRange) {
-      this.renderer.setPitchRange(framing.pitchRange.min, framing.pitchRange.max)
-      pitchChanged = true
-    }
-    if (framing.pixelsPerSecond !== undefined && framing.pixelsPerSecond !== originalPps) {
-      this.renderer.setZoom(framing.pixelsPerSecond)
-      ppsChanged = true
-    }
-
-    const filename =
-      settings.output === 'audio-only'
-        ? `${sanitiseFilename(midi.name)}.${settings.audioFormat}`
-        : `${sanitiseFilename(midi.name)}.mp4`
-
-    // One render config for both paths: sequential for audio-only, or handed
-    // to the exporter as a producer so it overlaps the video encode for av.
-    const renderAudio = async (report: (pct: number) => void): Promise<AudioBuffer> => {
-      const { renderAudioOffline } = await import('./audio/OfflineAudioRenderer')
-      return renderAudioOffline({
-        midi,
-        instrumentId: INSTRUMENTS[this.instrumentIndex]!.id,
-        volume: this.store.state.volume,
-        disabledTrackIds: this.synth.getDisabledTrackIds(),
-        onRenderAudioProgressMode: (d) => exportModal.setRenderAudioProgressMode(d),
-        onProgress: report,
-      })
-    }
-
-    let audioRenderMs = 0
-    try {
-      let audioBuffer: AudioBuffer | undefined
-      if (settings.output === 'audio-only') {
-        exportStage = 'audio_render'
-        onExportProgress('Rendering audio', 0)
-        const audioRenderStart = performance.now()
-        // Nothing to export without it — surface the error.
-        audioBuffer = await renderAudio((pct) => onExportProgress('Rendering audio', pct))
-        audioRenderMs = Math.round(performance.now() - audioRenderStart)
-      }
-
-      // Audio-only ships WAV or MP3 — both are macOS-Gatekeeper-safe legacy audio
-      // types (unlike the MP4-container .m4a this replaced) and need no codec. Trim
-      // the offline render's tail to midi.duration first so the file isn't ~1.5s too
-      // long, then download directly — no VideoExporter. MP3's encoder (lamejs) is
-      // dynamic-imported so it stays out of the initial bundle.
-      if (settings.output === 'audio-only') {
-        if (!audioBuffer) throw new Error('Audio-only export requires a rendered audio buffer')
-        onExportProgress('Saving', 0)
-        const trimmed = trimAudioBuffer(audioBuffer, midi.duration)
-        let bytes: Uint8Array
-        let mime: string
-        if (settings.audioFormat === 'wav') {
-          bytes = audioBufferToWav(trimmed)
-          mime = 'audio/wav'
-        } else {
-          const { audioBufferToMp3 } = await import('./export/mp3')
-          bytes = audioBufferToMp3(trimmed)
-          mime = 'audio/mpeg'
-        }
-        downloadBlob(new Blob([bytes.slice().buffer], { type: mime }), filename)
-        exportModal.close()
-        this.showSuccess(`↓ ${t('toast.export.ready', { filename })}`)
-        track('export_completed', {
-          ...exportBase,
-          elapsed_ms: Math.round(performance.now() - exportStartedAt),
-          audio_render_ms: audioRenderMs,
-        })
-        return
-      }
-
-      exportStage = 'video_encode'
-      const { VideoExporter } = await import('./export/VideoExporter')
-      const exporter = new VideoExporter(this.renderer.canvas)
-      this.currentExporter = exporter
-
-      const stats = await exporter.export({
-        fps: settings.fps,
-        duration: midi.duration,
-        mode: settings.output,
-        filename,
-        bitrate: resolveExportBitrate(settings.resolution),
-        ...(needsAudio
-          ? {
-              audio: async (report: (pct: number) => void) =>
-                trimAudioBuffer(await renderAudio(report), midi.duration),
-              // av continues without sound — a real quality hit that used to
-              // be invisible. Mark it as a degradation.
-              onAudioUnavailable: (stage) => {
-                trackEvent('export_degraded', { stage, output: settings.output })
-                this.showError(
-                  t(
-                    stage === 'audio_render'
-                      ? 'error.audio.renderFailed'
-                      : 'error.audio.encodeFailed',
-                  ),
-                )
-              },
-            }
-          : {}),
-        onSeek: (t) => this.clock.seek(t),
-        onRenderFrame: (t, dt) => this.renderer.renderManualFrame(t, dt),
-        onProgress: onExportProgress,
-        onPlan: (info) => {
-          codecInfo.current = { codec: info.codec, hw: info.hw, attempts: info.attempt }
-        },
-        onSink: (info) => {
-          sinkInfo.current = info
-        },
-        onFallback: (info) =>
-          trackEvent('export_fallback', {
-            from_codec: info.fromCodec,
-            to_codec: info.toCodec,
-            error_name: info.errorName,
-            output: settings.output,
-            resolution: settings.resolution,
-            fps: settings.fps,
-          }),
-      })
-      exportModal.close()
-      this.showSuccess(`↓ ${t('toast.export.ready', { filename })}`)
-      // Feeds the dialog's "about N min" estimate next time.
-      const throughput = throughputFrom({
-        framesEncoded: stats.framesEncoded,
-        width: this.renderer.canvasSize.width,
-        height: this.renderer.canvasSize.height,
-        videoEncodeMs: stats.videoEncodeMs,
-      })
-      if (throughput !== null) {
-        try {
-          localStorage.setItem(THROUGHPUT_KEY, String(Math.round(throughput)))
-        } catch {}
-      }
-      const elapsedMs = Math.round(performance.now() - exportStartedAt)
-      track('export_completed', {
-        ...exportBase,
-        elapsed_ms: elapsedMs,
-        codec: stats.codec,
-        hw: stats.hw,
-        latency_mode: stats.latencyMode,
-        attempts: stats.attempts,
-        audio_included: stats.audioIncluded,
-        // 'wasm' = the browser had no AAC encoder (Safari ≤ 18 and similar).
-        audio_encoder: stats.audioEncoder,
-        audio_render_ms: stats.audioRenderMs,
-        audio_encode_ms: stats.audioEncodeMs,
-        video_encode_ms: stats.videoEncodeMs,
-        finalize_ms: stats.finalizeMs,
-        // OPFS commit (Safari copies the whole file here) or the memory Blob.
-        save_ms: stats.saveMs,
-        output_mb: Math.round((stats.outputBytes / 1_048_576) * 10) / 10,
-        // 'opfs' = streamed to disk; 'memory' + why (unsupported / unavailable
-        // / quota / storage_failed). See opfsExports.ts.
-        output_sink: stats.outputSink,
-        output_sink_reason: stats.outputSinkReason,
-        encode_fps:
-          stats.videoEncodeMs > 0
-            ? Math.round(stats.framesEncoded / (stats.videoEncodeMs / 1000))
-            : null,
-        // >1 means the export took longer than the piece itself plays for -
-        // the field's p90 was 4-6× on Windows/Android, hence the ETA UI.
-        realtime_factor: Math.round((elapsedMs / 1000 / Math.max(1, midi.duration)) * 100) / 100,
-        // Per-frame split of the video loop: the largest of the three is what
-        // bounds this device (render → CPU scene work, capture → GPU render +
-        // readback where capture waits on it, stall → encoder). See ExportStats
-        // and docs/EXPORT_PERF_MEASUREMENTS_2026-09-27.md.
-        render_ms_per_frame: perFrameMs(stats.renderMs, stats.framesEncoded),
-        capture_ms_per_frame: perFrameMs(stats.captureMs, stats.framesEncoded),
-        stall_ms_per_frame: perFrameMs(stats.stallMs, stats.framesEncoded),
-        // Encoder start-up, and whether the dialog's pre-warm had finished
-        // (null = still running or never ran) — Chrome's cold start is 3–9 s.
-        first_chunk_ms: stats.firstChunkMs,
-        encoder_prewarm_ms: encoderPrewarmMs(),
-      })
-    } catch (err) {
-      const isCancel = err instanceof DOMException && err.name === 'AbortError' && !glContextLost
-      if (!isCancel) console.error('Export failed:', err)
-      const errorMessage = glContextLost
-        ? t('error.export.gpuLost')
-        : err instanceof ExportStorageError
-          ? t('error.export.storage')
-          : (err as Error).message || t('error.export.generic')
-      track(isCancel ? 'export_cancelled' : 'export_failed', {
-        ...exportBase,
-        stage: exportStage,
-        last_stage: lastStage,
-        pct: Math.round(lastPct * 100) / 100,
-        elapsed_ms: Math.round(performance.now() - exportStartedAt),
-        ...(isCancel
-          ? {}
-          : {
-              error_name: glContextLost
-                ? 'webgl_context_lost'
-                : err instanceof Error
-                  ? err.name
-                  : 'UnknownError',
-              error_message: String(err instanceof Error ? err.message || err.name : err).slice(
-                0,
-                200,
-              ),
-              codec: codecInfo.current?.codec ?? null,
-              hw: codecInfo.current?.hw ?? null,
-              attempts: codecInfo.current?.attempts ?? 0,
-              output_sink: sinkInfo.current?.kind ?? null,
-              output_sink_reason: sinkInfo.current?.reason ?? null,
-            }),
-      })
-      if (isCancel) {
-        exportModal.close()
-      } else {
-        // Keep the modal open on an error phase with a one-click lower-res
-        // retry — the old silent close+toast lost 27 of 37 failing users.
-        exportModal.showFailure(errorMessage)
-      }
-    } finally {
-      this.renderer.canvas.removeEventListener('webglcontextlost', onGlContextLost)
-      clearExportInflight()
-      this.currentExporter = null
-      if (renderPlan) {
-        // Match window dimensions instead of the stale originalCanvas values
-        // in case the window was resized while we were exporting.
-        this.renderer.resize(window.innerWidth, window.innerHeight, originalCanvas.resolution)
-      }
-      if (pitchChanged) this.renderer.setPitchRange(originalRange.min, originalRange.max)
-      if (ppsChanged) this.renderer.setZoom(originalPps)
-      this.renderer.resumeAutoRender()
-      this.clock.seek(resumeAt)
-      if (metronomeWasRunning) this.metronome.start()
-      this.store.setState('status', 'ready')
-      if (wasPlaying) {
-        this.clock.play()
-        this.store.setState('status', 'playing')
-      }
-    }
-  }
-
-  private cancelExport(): void {
-    this.currentExporter?.cancel()
-  }
-
   // Entry point for every "open MIDI" action — top strip button, track panel,
   // play-mode entry without a loaded file, learn-hub upload CTA. Routes through
   // the unified `MidiPickerModal` (drop / file picker / samples).
@@ -1585,20 +1071,6 @@ export class App {
   // lazyHandle indirection.
   ensureLearnController(): Promise<LearnController> {
     return this.learnControllerHandle.get()
-  }
-
-  private openExportModal(): void {
-    // Configuring an export while the piece keeps playing behind the blur is
-    // disorienting; pause like the play button would (status watch stops the
-    // synth). The export itself snapshots/restores the playhead separately.
-    if (this.store.state.mode === 'play' && this.store.state.status === 'playing') {
-      this.clock.pause()
-      this.store.setState('status', 'paused')
-    }
-    // Chrome's first encoder of a session takes ~5 s to start; pay it while
-    // the user is still choosing settings rather than inside the export.
-    void prewarmVideoEncoder()
-    void this.exportHandle.get().then((m) => m.open())
   }
 
   // Play-mode sample loader. Learn has its own via LearnController.loadSample.
@@ -1675,10 +1147,7 @@ export class App {
   }
 
   private requestMode(mode: Exclude<AppMode, 'home'>): void {
-    if (mode === 'live') {
-      this.enterLiveMode()
-      return
-    }
+    if (mode === 'live') return
     if (mode === 'learn') {
       // Re-clicking Learn while already inside an exercise pops back to the
       // hub. closeActiveExercise is idempotent (no-op when no runner) so this
@@ -1720,11 +1189,6 @@ export class App {
   // the side effects (onMount in HomeMode/PlayMode/LiveMode/LearnMode).
   private enterHomeMode(): void {
     this.store.enterHome()
-  }
-
-  private enterLiveMode(primeAudio = true): void {
-    setNextLiveOpts({ primeAudio })
-    this.store.enterLive()
   }
 
   private enterPlayMode(): void {
@@ -1954,7 +1418,6 @@ export class App {
   // hidden. Popovers (instrument menu, customize) close themselves on the
   // outside click that triggered the transition.
   private closeTransientOverlays(): void {
-    this.exportHandle.peek()?.close()
     this.postSessionHandle.peek()?.close()
     this.midiPickerHandle.peek()?.close()
   }
@@ -2071,16 +1534,4 @@ function indexOfId<T extends { id: string }>(list: readonly T[], id: string): nu
     0,
     list.findIndex((item) => item.id === id),
   )
-}
-
-// Strips characters that misbehave in filenames across Windows/macOS/Linux.
-// Falls back to a constant if the result is empty.
-function sanitiseFilename(name: string): string {
-  const cleaned = name.replace(/[\\/:*?"<>|]+/g, ' ').trim()
-  return cleaned.length > 0 ? cleaned : 'midee'
-}
-
-// A loop total spread over its frames, to 0.01 ms (telemetry).
-function perFrameMs(totalMs: number, frames: number): number | null {
-  return frames > 0 ? Math.round((totalMs / frames) * 100) / 100 : null
 }

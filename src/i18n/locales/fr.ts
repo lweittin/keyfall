@@ -71,8 +71,8 @@ const fr: Messages = {
   'topStrip.midi.pillFallback': 'MIDI',
 
   // ── Appearance / customize popover ──────────────────────────
-  'customize.aria': 'Apparence',
-  'customize.title': 'Apparence',
+  'customize.aria': 'Réglages',
+  'customize.title': 'Réglages',
   'customize.theme': 'Thème',
   'customize.new': 'Nouveau',
   'customize.particles': 'Particules',

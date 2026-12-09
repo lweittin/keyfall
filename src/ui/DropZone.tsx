@@ -187,13 +187,6 @@ function DropZoneView(props: DropZoneProps) {
         </div>
 
         <div class="home-footnotes">
-          <div
-            class="home-midi-status"
-            id="home-midi-status"
-            data-midi-status={props.midiStatus().status}
-          >
-            {getHomeMidiStatus(props.midiStatus().status, props.midiStatus().deviceName)}
-          </div>
           <div class="home-drop-hint" innerHTML={t('home.dropHint.html')} />
         </div>
         <nav class="home-meta-links" aria-label={t('home.metaLinks.aria')}>

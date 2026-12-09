@@ -51,25 +51,8 @@ function TriggerView(props: TriggerProps) {
         id="ts-customize-icon"
         aria-hidden="true"
         style={{ color: props.accent() }}
-        innerHTML={icons.palette(16)}
+        innerHTML={icons.gear(18)}
       />
-      <span class="ts-customize-label" id="ts-customize-label">
-        {props.label()}
-      </span>
-      <svg
-        class="ts-customize-chev"
-        width="10"
-        height="10"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <polyline points="6 9 12 15 18 9" />
-      </svg>
     </button>
   )
 }

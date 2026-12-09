@@ -64,8 +64,8 @@ const zhCN: Messages = {
   'topStrip.midi.blockedPill': '启用 MIDI',
   'topStrip.midi.pillFallback': 'MIDI',
 
-  'customize.aria': '外观',
-  'customize.title': '外观',
+  'customize.aria': '设置',
+  'customize.title': '设置',
   'customize.theme': '主题',
   'customize.new': '新',
   'customize.particles': '粒子效果',

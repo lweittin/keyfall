@@ -28,8 +28,6 @@ export interface TopStripProps {
   onMode: (m: Exclude<AppMode, 'home'>) => void
   onOpenFile: () => void
   onTracks: () => void
-  onMidi: () => void
-  onRecord: () => void
   onLearnThis: () => void
   registerEl: (el: HTMLElement) => void
   registerTracksBtn: (el: HTMLButtonElement) => void
@@ -108,7 +106,7 @@ export interface KeyHintProps {
 export function TopStripView(props: TopStripProps) {
   const activeMode = (): string => {
     const m = props.mode()
-    if (m === 'play' || m === 'live' || m === 'learn') return m
+    if (m === 'play' || m === 'learn') return m
     return 'none'
   }
 
@@ -119,14 +117,14 @@ export function TopStripView(props: TopStripProps) {
   // own offsetLeft all share the same offsetParent (the switch), so their
   // difference is the precise translation regardless of border/padding.
   let thumbEl: HTMLSpanElement | undefined
-  const segEls: Partial<Record<'play' | 'live' | 'learn', HTMLButtonElement>> = {}
+  const segEls: Partial<Record<'play' | 'learn', HTMLButtonElement>> = {}
 
   // animate=false snaps without a slide — used for the first paint and for
   // resize/font reflows, where a sliding thumb would look like a glitch.
   const positionThumb = (animate = true): void => {
     if (!thumbEl) return
     const m = activeMode()
-    const seg = m === 'play' || m === 'live' || m === 'learn' ? segEls[m] : undefined
+    const seg = m === 'play' || m === 'learn' ? segEls[m] : undefined
     if (!seg) {
       thumbEl.style.opacity = '0'
       return
@@ -202,20 +200,6 @@ export function TopStripView(props: TopStripProps) {
         >
           <span class="ts-mode-icon" aria-hidden="true" innerHTML={icons.modePlay()} />
           <span class="ts-mode-label">{t('topStrip.mode.play.label')}</span>
-        </button>
-        <button
-          class="ts-mode-seg"
-          classList={{ 'is-active': props.mode() === 'live' }}
-          id="ts-mode-live"
-          ref={(el) => (segEls.live = el)}
-          type="button"
-          role="tab"
-          aria-selected={props.mode() === 'live' ? 'true' : 'false'}
-          data-tip={t('topStrip.modeLive')}
-          onClick={() => props.onMode('live')}
-        >
-          <span class="ts-mode-icon" aria-hidden="true" innerHTML={icons.modeLive()} />
-          <span class="ts-mode-label">{t('topStrip.mode.live.label')}</span>
         </button>
         <button
           class="ts-mode-seg"
@@ -315,36 +299,6 @@ export function TopStripView(props: TopStripProps) {
           <span>{t('topStrip.learnThis.label')}</span>
         </button>
         <span id="ts-instrument-slot" />
-        <div class="ts-sep" aria-hidden="true" />
-        <button
-          class="ts-pill ts-pill--midi"
-          classList={{ 'ts-pill--on': props.midiStatus() === 'connected' }}
-          id="ts-midi"
-          type="button"
-          aria-label={props.midiMenuLabel()}
-          title={props.midiMenuLabel()}
-          data-tip={t('topStrip.midi')}
-          onClick={() => props.onMidi()}
-        >
-          <span innerHTML={icons.midi()} />
-          <span id="ts-menu-midi-label" class="ts-midi-label">
-            {props.midiPillLabel()}
-          </span>
-        </button>
-        <button
-          class="ts-record-btn"
-          classList={{
-            hidden: !(props.mode() === 'play' && props.hasFile() && !props.isLoadingFile()),
-          }}
-          id="ts-record"
-          type="button"
-          aria-label={t('topStrip.export')}
-          data-tip={t('topStrip.export')}
-          onClick={() => props.onRecord()}
-        >
-          <span innerHTML={icons.export()} />
-          <span>{t('topStrip.export.label')}</span>
-        </button>
       </div>
     </div>
   )

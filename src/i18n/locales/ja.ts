@@ -65,8 +65,8 @@ const ja: Messages = {
   'topStrip.midi.blockedPill': 'MIDI を有効化',
   'topStrip.midi.pillFallback': 'MIDI',
 
-  'customize.aria': '外観',
-  'customize.title': '外観',
+  'customize.aria': '設定',
+  'customize.title': '設定',
   'customize.theme': 'テーマ',
   'customize.new': 'NEW',
   'customize.particles': 'パーティクル',

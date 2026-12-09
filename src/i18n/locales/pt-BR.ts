@@ -68,8 +68,8 @@ const ptBR: Messages = {
   'topStrip.midi.pillFallback': 'MIDI',
 
   // ── Appearance / customize popover ──────────────────────────
-  'customize.aria': 'Aparência',
-  'customize.title': 'Aparência',
+  'customize.aria': 'Configurações',
+  'customize.title': 'Configurações',
   'customize.theme': 'Tema',
   'customize.new': 'Novo',
   'customize.particles': 'Partículas',

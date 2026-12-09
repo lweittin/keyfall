@@ -73,8 +73,8 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'topStrip.midi.blockedPill': 'Włącz MIDI',
   'topStrip.midi.pillFallback': 'MIDI',
 
-  'customize.aria': 'Wygląd',
-  'customize.title': 'Wygląd',
+  'customize.aria': 'Ustawienia',
+  'customize.title': 'Ustawienia',
   'customize.theme': 'Motyw',
   'customize.new': 'Nowość',
   'customize.particles': 'Cząstki',

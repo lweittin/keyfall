@@ -26,7 +26,6 @@ import {
   ZOOM_DEFAULT,
 } from './ControlsView'
 import { DragCoachmark } from './DragCoachmark'
-import { ExportCoachmark } from './ExportCoachmark'
 import { isLearnCoachmarkSeen, LearnCoachmark } from './LearnCoachmark'
 import { PEDAL_HIDDEN, type PedalIndicatorState } from './pedalIndicator'
 
@@ -55,9 +54,7 @@ export interface ControlsOptions {
   // to be reloaded and rescheduled. Controls only reports the intent.
   onTranspose?: (semitones: number) => void
   onThemeCycle?: () => void
-  onMidiConnect?: () => void
   onOpenTracks?: () => void
-  onRecord?: () => void
   onOpenFile?: () => void
   onLearnThis?: () => void
   onModeRequest?: (mode: Exclude<AppMode, 'home'>) => void
@@ -217,8 +214,6 @@ export class Controls {
             onMode={(m) => opts.onModeRequest?.(m)}
             onOpenFile={() => opts.onOpenFile?.()}
             onTracks={() => opts.onOpenTracks?.()}
-            onMidi={() => opts.onMidiConnect?.()}
-            onRecord={() => opts.onRecord?.()}
             onLearnThis={() => opts.onLearnThis?.()}
             registerEl={(el) => {
               this.topStripEl = el
@@ -233,16 +228,6 @@ export class Controls {
               mode() === 'play' && hasFile() && status() !== 'loading' && status() !== 'exporting'
             }
             onShow={() => setLearnCoachmarkSeen(true)}
-          />
-          <ExportCoachmark
-            eligible={() =>
-              // After the Learn bubble, never alongside it.
-              learnCoachmarkSeen() &&
-              mode() === 'play' &&
-              hasFile() &&
-              status() !== 'loading' &&
-              status() !== 'exporting'
-            }
           />
           <HudView
             mode={mode}
@@ -716,12 +701,6 @@ export class Controls {
         this.handleSkip(SKIP_SECONDS)
       } else if (e.code === 'KeyT') {
         this.opts.onOpenTracks?.()
-      } else if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-        // Bare R only — leaves Cmd+R / Shift+Cmd+R for the browser's reload
-        // shortcuts and avoids hijacking the user's muscle memory.
-        if (this.opts.services.store.state.status !== 'exporting') {
-          this.opts.onRecord?.()
-        }
       }
       return
     }

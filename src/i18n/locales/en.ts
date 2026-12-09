@@ -89,8 +89,8 @@ export const en = {
   'topStrip.midi.pillFallback': 'MIDI',
 
   // ── Appearance / customize popover ──────────────────────────
-  'customize.aria': 'Appearance',
-  'customize.title': 'Appearance',
+  'customize.aria': 'Settings',
+  'customize.title': 'Settings',
   'customize.theme': 'Theme',
   'customize.new': 'New',
   'customize.particles': 'Particles',
