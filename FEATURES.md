@@ -4,7 +4,7 @@ Feature Removal
 
 > ✅ DONE — telemetry and whatnot
 
->sight reading practice in main menu
+> ✅ DONE — sight reading practice in main menu
 
 
 Bugs
