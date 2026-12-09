@@ -13,6 +13,9 @@ import { setMasterVolume } from './masterBus'
 export type { InstrumentId, InstrumentInfo } from './instruments'
 export { INSTRUMENTS } from './instruments'
 
+// Longest release tail among the patches (Bells, 2.8 s) plus margin.
+const RETIRE_DELAY_MS = 3500
+
 interface NoteEvent {
   note: string
   // Audible (pedal-extended) length at 1× speed. Divided by the CURRENT speed
@@ -89,10 +92,23 @@ export class SynthEngine implements AudioEngine {
   // Loading is lazy; selecting an unloaded instrument kicks off its init.
   async setInstrument(id: InstrumentId): Promise<void> {
     if (id === this.currentId) return
-    // Release anything currently sounding on the old instrument
-    this.instruments.get(this.currentId)?.releaseAll()
+    const prevId = this.currentId
     this.currentId = id
+    // Only the active instrument stays alive. Keeping every voice ever picked
+    // (each with its own running chorus/reverb chain) piled up audio-thread
+    // load until a phone crackled or dropped audio for good. Decoded samples
+    // stay cached in instruments.ts, so switching back is still quick.
+    this.retireInstrument(prevId)
     await this.ensureInstrument(id)
+  }
+
+  // Release now, dispose after the release tail so the cut isn't audible.
+  private retireInstrument(id: InstrumentId): void {
+    const inst = this.instruments.get(id)
+    if (!inst) return
+    this.instruments.delete(id)
+    inst.releaseAll()
+    setTimeout(() => inst.dispose(), RETIRE_DELAY_MS)
   }
 
   get instrument(): InstrumentId {
@@ -114,9 +130,14 @@ export class SynthEngine implements AudioEngine {
     }
     const promise = createInstrument(id).then(
       (inst) => {
-        this.instruments.set(id, inst)
         this.loadingPromises.delete(id)
         clearIfCurrent()
+        // The user moved on while this one loaded: don't keep it running.
+        if (id !== this.currentId) {
+          inst.dispose()
+          return inst
+        }
+        this.instruments.set(id, inst)
         return inst
       },
       (err) => {

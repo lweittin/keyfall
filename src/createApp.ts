@@ -1,4 +1,5 @@
 import { App } from './app'
+import { configureAudioContext } from './audio/audioContext'
 import { AppCtx as _AppCtx, type AppCtxValue } from './store/AppCtx'
 import { createAppStore } from './store/state'
 
@@ -18,6 +19,7 @@ import { createAppStore } from './store/state'
 // the cheapest container. The module-scope `appState` singleton that motivated
 // T2b has been removed; the store is now constructed here and threaded in.
 export async function createApp(): Promise<{ ctx: AppCtxValue; app: App }> {
+  configureAudioContext()
   const store = createAppStore()
   const app = new App(store)
   await app.init()

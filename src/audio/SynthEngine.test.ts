@@ -554,3 +554,40 @@ describe('SynthEngine.play — guards', () => {
     expect(holder.parts.length).toBe(2)
   })
 })
+
+// ── 7. Instrument switching ─────────────────────────────────────────────────
+
+describe('SynthEngine.setInstrument — only the active instrument stays alive', () => {
+  it('releases the old instrument at once and disposes it after the tail', async () => {
+    vi.useFakeTimers()
+    try {
+      const { createInstrument } = await import('./instruments')
+      const created = vi.mocked(createInstrument)
+      const engine = await loadedEngine(makeMidi([track('a', [note(60, 0)])]))
+      const first = await created.mock.results.at(-1)!.value
+
+      await engine.setInstrument('rhodes')
+      expect(first.releaseAll).toHaveBeenCalled()
+      expect(first.dispose).not.toHaveBeenCalled()
+
+      vi.runAllTimers()
+      expect(first.dispose).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('disposes an instrument that finishes loading after the user moved on', async () => {
+    const { createInstrument } = await import('./instruments')
+    const created = vi.mocked(createInstrument)
+    const engine = await loadedEngine(makeMidi([track('a', [note(60, 0)])]))
+
+    const pending = engine.setInstrument('pad') // starts loading pad
+    const padResult = created.mock.results.at(-1)!.value
+    await engine.setInstrument('bells') // user moves on before pad resolves
+    await pending
+    const pad = await padResult
+
+    expect(pad.dispose).toHaveBeenCalled()
+  })
+})

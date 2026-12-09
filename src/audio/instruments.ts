@@ -162,6 +162,8 @@ async function getPianoModule(): Promise<PianoModule> {
 // instruments being built at once can't steal each other's IR promises;
 // over-waiting on a neighbour's reverb is harmless, and allSettled keeps one
 // failed IR from rejecting an unrelated instrument.
+const HEAVY_PATCH_MAX_POLYPHONY = 24
+
 const pendingReverbs = new Set<Promise<unknown>>()
 function makeReverb(opts: ConstructorParameters<typeof Reverb>[0]): Reverb {
   const r = new Reverb(opts)
@@ -251,10 +253,13 @@ function createRhodes(): InstrumentRuntime {
     modulation: { type: 'sine' },
     modulationEnvelope: { attack: 0.004, decay: 0.6, sustain: 0.05, release: 0.4 },
   })
+  // Mobile CPU budget: Tone's default 32 voices of a multi-oscillator or FM
+  // patch overruns a phone's audio thread on dense pieces (crackle).
+  synth.maxPolyphony = HEAVY_PATCH_MAX_POLYPHONY
   synth.volume.value = -2
   const chorus = new Chorus(0.8, 2.5, 0.35).start()
   synth.chain(chorus, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [chorus])
 }
 
 function createPad(): InstrumentRuntime {
@@ -262,11 +267,14 @@ function createPad(): InstrumentRuntime {
     oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
     envelope: { attack: 0.6, decay: 0.4, sustain: 0.8, release: 1.6 },
   })
+  // Mobile CPU budget: Tone's default 32 voices of a multi-oscillator or FM
+  // patch overruns a phone's audio thread on dense pieces (crackle).
+  synth.maxPolyphony = HEAVY_PATCH_MAX_POLYPHONY
   synth.volume.value = -10
   const filter = new Filter({ frequency: 1600, type: 'lowpass', rolloff: -12 })
   const reverb = makeReverb({ decay: 3.5, wet: 0.35 })
   synth.chain(filter, reverb, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [filter, reverb])
 }
 
 function createPluck(): InstrumentRuntime {
@@ -278,7 +286,7 @@ function createPluck(): InstrumentRuntime {
   const filter = new Filter({ frequency: 3800, type: 'highpass', rolloff: -12, Q: 0.5 })
   const lowpass = new Filter({ frequency: 6500, type: 'lowpass', rolloff: -24 })
   synth.chain(filter, lowpass, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [filter, lowpass])
 }
 
 function createMarimba(): InstrumentRuntime {
@@ -292,10 +300,13 @@ function createMarimba(): InstrumentRuntime {
     modulation: { type: 'triangle' },
     modulationEnvelope: { attack: 0.001, decay: 0.08, sustain: 0, release: 0.08 },
   })
+  // Mobile CPU budget: Tone's default 32 voices of a multi-oscillator or FM
+  // patch overruns a phone's audio thread on dense pieces (crackle).
+  synth.maxPolyphony = HEAVY_PATCH_MAX_POLYPHONY
   synth.volume.value = -5
   const reverb = makeReverb({ decay: 1.2, wet: 0.2 })
   synth.chain(reverb, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [reverb])
 }
 
 function createBells(): InstrumentRuntime {
@@ -310,24 +321,30 @@ function createBells(): InstrumentRuntime {
     modulation: { type: 'sine' },
     modulationEnvelope: { attack: 0.002, decay: 0.5, sustain: 0, release: 1.8 },
   })
+  // Mobile CPU budget: Tone's default 32 voices of a multi-oscillator or FM
+  // patch overruns a phone's audio thread on dense pieces (crackle).
+  synth.maxPolyphony = HEAVY_PATCH_MAX_POLYPHONY
   synth.volume.value = -8
   const reverb = makeReverb({ decay: 4.0, wet: 0.4 })
   synth.chain(reverb, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [reverb])
 }
 
 function createStrings(): InstrumentRuntime {
   // Slow-attack fat sawtooth ensemble + lowpass + reverb reads as a section
   // of bowed strings. Detune + spread gives the "many players" feel.
   const synth = new PolySynth(Synth, {
-    oscillator: { type: 'fatsawtooth', count: 5, spread: 40 },
+    oscillator: { type: 'fatsawtooth', count: 3, spread: 40 },
     envelope: { attack: 0.35, decay: 0.25, sustain: 0.85, release: 1.4 },
   })
+  // Mobile CPU budget: Tone's default 32 voices of a multi-oscillator or FM
+  // patch overruns a phone's audio thread on dense pieces (crackle).
+  synth.maxPolyphony = HEAVY_PATCH_MAX_POLYPHONY
   synth.volume.value = -12
   const filter = new Filter({ frequency: 2400, type: 'lowpass', rolloff: -12 })
   const reverb = makeReverb({ decay: 2.4, wet: 0.32 })
   synth.chain(filter, reverb, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [filter, reverb])
 }
 
 function createBass(): InstrumentRuntime {
@@ -342,7 +359,7 @@ function createBass(): InstrumentRuntime {
   synth.volume.value = -13
   const filter = new Filter({ frequency: 1200, type: 'lowpass', rolloff: -24, Q: 0.8 })
   synth.chain(filter, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [filter])
 }
 
 // ── Sampled instruments (lazy-loaded from bundled assets) ──────────────────
@@ -424,7 +441,7 @@ async function loadFolderBuffers(spec: SampleSpec): Promise<Map<string, AudioBuf
 
 async function createSampled(
   spec: SampleSpec,
-  chain?: (sampler: Sampler) => void,
+  chain?: (sampler: Sampler) => Disposable[],
 ): Promise<InstrumentRuntime> {
   const buffers = await loadFolderBuffers(spec)
 
@@ -441,8 +458,8 @@ async function createSampled(
     attack: spec.attack ?? 0,
   })
   if (spec.volumeDb !== undefined) sampler.volume.value = spec.volumeDb
-  if (chain) chain(sampler)
-  else sampler.connect(getMasterBus())
+  const effects = chain ? chain(sampler) : []
+  if (!chain) sampler.connect(getMasterBus())
 
   // Buffers are already decoded and passed by reference, so Sampler has
   // nothing async to wait on — no Tone.loaded() race needed.
@@ -453,7 +470,10 @@ async function createSampled(
     triggerAttackRelease: (note, duration, time, velocity) =>
       sampler.triggerAttackRelease(note, duration, time, velocity),
     releaseAll: () => sampler.releaseAll(),
-    dispose: () => sampler.dispose(),
+    dispose: () => {
+      sampler.dispose()
+      disposeAll(effects)
+    },
   }
 }
 
@@ -565,6 +585,7 @@ async function createViolin(): Promise<InstrumentRuntime> {
     return await createSampled(SAMPLED_SPECS.violin!, (s) => {
       const reverb = makeReverb({ decay: 1.8, wet: 0.22 })
       s.chain(reverb, getMasterBus())
+      return [reverb]
     })
   } catch (err) {
     console.warn('Violin samples unavailable, falling back to synth strings', err)
@@ -577,6 +598,7 @@ async function createFlute(): Promise<InstrumentRuntime> {
     return await createSampled(SAMPLED_SPECS.flute!, (s) => {
       const reverb = makeReverb({ decay: 1.4, wet: 0.18 })
       s.chain(reverb, getMasterBus())
+      return [reverb]
     })
   } catch (err) {
     console.warn('Flute samples unavailable, falling back to synth', err)
@@ -596,6 +618,7 @@ async function createUpright(): Promise<InstrumentRuntime> {
       // concert stage, but neither wants heavy ambience.
       const reverb = makeReverb({ decay: 1.4, wet: 0.15 })
       s.chain(reverb, getMasterBus())
+      return [reverb]
     })
   } catch (err) {
     console.warn('Upright samples unavailable, falling back to Grand', err)
@@ -620,11 +643,14 @@ function createDigitalPiano(): InstrumentRuntime {
   // the bright "stage piano" it's meant to be.
   // Level set by the headroom bench (docs/AUDIO_CLIP_FIX_2026-09-05.md): the
   // FM attack is peaky (crest ~21 dB), so it sits lower than it sounds.
+  // Mobile CPU budget: Tone's default 32 voices of a multi-oscillator or FM
+  // patch overruns a phone's audio thread on dense pieces (crackle).
+  synth.maxPolyphony = HEAVY_PATCH_MAX_POLYPHONY
   synth.volume.value = -4
   const chorus = new Chorus(1.1, 2.0, 0.2).start()
   const reverb = makeReverb({ decay: 1.1, wet: 0.14 })
   synth.chain(chorus, reverb, getMasterBus())
-  return wrapPolySynth(synth)
+  return wrapPolySynth(synth, [chorus, reverb])
 }
 
 async function createGuitar(): Promise<InstrumentRuntime> {
@@ -634,6 +660,7 @@ async function createGuitar(): Promise<InstrumentRuntime> {
     return await createSampled(SAMPLED_SPECS.guitar!, (s) => {
       const reverb = makeReverb({ decay: 1.2, wet: 0.14 })
       s.chain(reverb, getMasterBus())
+      return [reverb]
     })
   } catch (err) {
     console.warn('Guitar samples unavailable, falling back to synth pluck', err)
@@ -650,14 +677,29 @@ type PolyToneSource = {
   dispose(): void
 }
 
-function wrapPolySynth(synth: PolyToneSource): InstrumentRuntime {
+/** Effect nodes chained after a voice. Disposed with it: left alive they stay
+ *  wired to the master bus and keep processing (a started Chorus never stops),
+ *  so every instrument switch used to leak a running effects chain. */
+type Disposable = { dispose(): unknown }
+
+function disposeAll(nodes: readonly Disposable[]): void {
+  for (const n of nodes) n.dispose()
+}
+
+function wrapPolySynth(
+  synth: PolyToneSource,
+  effects: readonly Disposable[] = [],
+): InstrumentRuntime {
   return {
     triggerAttack: (note, time, velocity) => synth.triggerAttack(note, time, velocity),
     triggerRelease: (note, time) => synth.triggerRelease(note, time),
     triggerAttackRelease: (note, duration, time, velocity) =>
       synth.triggerAttackRelease(note, duration, time, velocity),
     releaseAll: () => synth.releaseAll(),
-    dispose: () => synth.dispose(),
+    dispose: () => {
+      synth.dispose()
+      disposeAll(effects)
+    },
   }
 }
 
