@@ -14,7 +14,7 @@
 // All children are composed freely inside the pill; layout (flex/grid) is up
 // to the child content or caller-supplied CSS class.
 
-import { createEffect, createSignal, type JSX, onCleanup, onMount } from 'solid-js'
+import { batch, createEffect, createSignal, type JSX, onCleanup, onMount } from 'solid-js'
 import { t } from '../i18n'
 import { icons } from './icons'
 
@@ -173,9 +173,17 @@ export function FloatingHud(props: FloatingHudProps) {
     cachedHudGap = parseFloat(rs.getPropertyValue('--hud-gap')) || 14
   }
 
+  // Panel size, measured once per drag. Reading it on every pointermove forced
+  // a full layout of the panel each time — the main cause of drag lag on a
+  // phone (the small collapsed icon was cheap enough to hide it).
+  let dragRect: { width: number; height: number } | null = null
+  let moveFrame = 0
+  let pendingX = 0
+  let pendingY = 0
+
   function clampOffset(): void {
     if (!rootEl) return
-    const rect = rootEl.getBoundingClientRect()
+    const rect = dragRect ?? rootEl.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) {
       applyOffset()
       return
@@ -207,16 +215,32 @@ export function FloatingHud(props: FloatingHudProps) {
     if (Math.abs(e.clientX - dragStartX) + Math.abs(e.clientY - dragStartY) > MOVE_THRESHOLD) {
       pointerMoved = true
     }
-    setOffsetX(dragOriginX + (e.clientX - dragStartX))
-    setOffsetY(dragOriginY + (e.clientY - dragStartY))
-    clampOffset()
+    pendingX = dragOriginX + (e.clientX - dragStartX)
+    pendingY = dragOriginY + (e.clientY - dragStartY)
+    // Coalesce: touch screens fire several moves per frame.
+    if (!moveFrame) moveFrame = requestAnimationFrame(flushMove)
+  }
+
+  function flushMove(): void {
+    moveFrame = 0
+    batch(() => {
+      setOffsetX(pendingX)
+      setOffsetY(pendingY)
+      clampOffset()
+    })
   }
 
   function onPointerUp(): void {
     if (!dragging()) return
+    if (moveFrame) {
+      cancelAnimationFrame(moveFrame)
+      flushMove()
+    }
+    dragRect = null
     setDragging(false)
     document.removeEventListener('pointermove', onPointerMove)
     document.removeEventListener('pointerup', onPointerUp)
+    document.removeEventListener('pointercancel', onPointerUp)
     if (pointerMoved) {
       saveOffset(props.storageKey, { x: offsetX(), y: offsetY() })
       props.onHasDragged?.()
@@ -233,9 +257,14 @@ export function FloatingHud(props: FloatingHudProps) {
     dragStartY = e.clientY
     dragOriginX = offsetX()
     dragOriginY = offsetY()
+    if (rootEl) {
+      const r = rootEl.getBoundingClientRect()
+      dragRect = { width: r.width, height: r.height }
+    }
     setDragging(true)
     document.addEventListener('pointermove', onPointerMove)
     document.addEventListener('pointerup', onPointerUp)
+    document.addEventListener('pointercancel', onPointerUp)
   }
 
   // ── Pin ──────────────────────────────────────────────────────────────────
@@ -267,6 +296,8 @@ export function FloatingHud(props: FloatingHudProps) {
     window.removeEventListener('resize', onResize)
     document.removeEventListener('pointermove', onPointerMove)
     document.removeEventListener('pointerup', onPointerUp)
+    document.removeEventListener('pointercancel', onPointerUp)
+    if (moveFrame) cancelAnimationFrame(moveFrame)
   })
 
   createEffect(() => {

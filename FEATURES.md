@@ -38,6 +38,6 @@ Other
 
 > ✅ DONE (default 140%, Settings → Letter size 100–200%) — make the letters on the notes slightly larger so they’re readable at a distance, possible size setting in the settings menu
 
->color sharps a slightly darker shade so they’re easier to distinguish while they’re falling. 
+> ✅ DONE — color sharps a slightly darker shade so they’re easier to distinguish while they’re falling. 
 
->there is a bug with the control menu in both play and learn mode preventing them from being smoothly moved when the grip is touched, it lags and it's very difficult to put the controls where you desire them. (Hint from testing: once the menu is closed, the small icon that replaces it drags smoothly, so the lag is specific to the full menu.)
+> ✅ DONE (grip touch-action, one measure per drag, no blur while dragging) — there is a bug with the control menu in both play and learn mode preventing them from being smoothly moved when the grip is touched, it lags and it's very difficult to put the controls where you desire them. (Hint from testing: once the menu is closed, the small icon that replaces it drags smoothly, so the lag is specific to the full menu.)

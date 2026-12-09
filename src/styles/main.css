@@ -3250,6 +3250,12 @@ body.coachmark-open #top-strip.strip--dim {
   user-select: none;
   /* Kill all transitions while dragging — transform must follow cursor instantly. */
   transition: none;
+  /* Re-blurring a large panel over the live WebGL canvas every frame is what
+     made the full menu lag while the small icon moved freely. The panel is
+     93% opaque, so the blur is barely visible anyway. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  will-change: transform;
 }
 .float-hud.float-hud--dragging * {
   cursor: grabbing !important;
@@ -3343,6 +3349,10 @@ body.coachmark-open #top-strip.strip--dim {
 }
 
 .hud-drag-handle {
+  /* Without this, Android holds back pointer moves on the grip while it
+     decides whether the finger is scrolling the page (the reopen icon
+     already had it, which is why that dragged smoothly). */
+  touch-action: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

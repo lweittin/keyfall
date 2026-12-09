@@ -1,6 +1,6 @@
 import { Container, Graphics, type Renderer } from 'pixi.js'
 import { GlowFilter } from 'pixi-filters'
-import type { MidiTrack } from '../core/midi/types'
+import { isBlackKey, type MidiTrack } from '../core/midi/types'
 import {
   ACTIVE_NOTE_ALPHA,
   BakedGlow,
@@ -21,6 +21,17 @@ import { type Viewport, visibleNoteRange } from './viewport'
 // pre-baked halo sprites under the same struck-note overlay instead.
 
 const PRACTICE_INACTIVE_ALPHA_SCALE = 0.24
+
+// Black-key notes: the track colour at this brightness. Dark enough to tell
+// apart while falling, light enough to keep the track's hue.
+export const SHARP_SHADE = 0.68
+
+export function sharpShade(color: number): number {
+  const r = Math.round(((color >> 16) & 0xff) * SHARP_SHADE)
+  const g = Math.round(((color >> 8) & 0xff) * SHARP_SHADE)
+  const b = Math.round((color & 0xff) * SHARP_SHADE)
+  return (r << 16) | (g << 8) | b
+}
 
 export class NoteRenderer {
   readonly container: Container
@@ -159,12 +170,10 @@ export class NoteRenderer {
 
       if (!visibleTrackIds.has(track.id)) continue
 
-      const noteColor = getTrackColor(track, this.theme)
+      const trackColor = getTrackColor(track, this.theme)
+      const sharpColor = sharpShade(trackColor)
       const practiceInactive =
         practiceFocusTrackIds !== null && !practiceFocusTrackIds.has(track.id)
-      const colorR = (noteColor >> 16) & 0xff
-      const colorG = (noteColor >> 8) & 0xff
-      const colorB = noteColor & 0xff
 
       const [lo, hi] = visibleNoteRange(track.notes, visStart, visEnd)
       for (let ni = lo; ni < hi; ni++) {
@@ -173,6 +182,8 @@ export class NoteRenderer {
         // skip rather than paint a zero-width bar at x = 0.
         if (!viewport.hasKey(note.pitch)) continue
 
+        // Sharps/flats fall in a darker shade so they read apart at a glance.
+        const noteColor = isBlackKey(note.pitch) ? sharpColor : trackColor
         const x = viewport.pitchToX(note.pitch)
         const w = Math.max(viewport.pitchWidth(note.pitch) - 1, 2)
         const timeDelta = note.time - currentTime
@@ -220,9 +231,9 @@ export class NoteRenderer {
           this.glowGraphics.roundRect(x, y, w, h, noteRadius)
           this.glowGraphics.fill({ color: noteColor, alpha: ACTIVE_NOTE_ALPHA })
           baked?.add(x, y, w, h, noteColor)
-          sumR += colorR
-          sumG += colorG
-          sumB += colorB
+          sumR += (noteColor >> 16) & 0xff
+          sumG += (noteColor >> 8) & 0xff
+          sumB += noteColor & 0xff
           activeCount++
         }
       }

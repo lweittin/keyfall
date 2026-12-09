@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MidiTrack } from '../core/midi/types'
 import { setGlowMode } from './bakedGlow'
 import { createNoteMaterial } from './createNoteMaterial'
-import { NoteRenderer } from './NoteRenderer'
+import { NoteRenderer, SHARP_SHADE, sharpShade } from './NoteRenderer'
 import { sunsetTheme, THEMES } from './theme'
 import { Viewport } from './viewport'
 
@@ -185,5 +185,15 @@ describe('glow mode switch', () => {
     expect(glow.filters).toHaveLength(1)
     expect(baked.visible).toBe(false)
     renderer.destroy()
+  })
+})
+
+describe('sharpShade', () => {
+  it('darkens every channel by the same factor, keeping the hue', () => {
+    const c = sharpShade(0xff8040)
+    expect((c >> 16) & 0xff).toBe(Math.round(255 * SHARP_SHADE))
+    expect((c >> 8) & 0xff).toBe(Math.round(128 * SHARP_SHADE))
+    expect(c & 0xff).toBe(Math.round(64 * SHARP_SHADE))
+    expect(sharpShade(0)).toBe(0)
   })
 })
