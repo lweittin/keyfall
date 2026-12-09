@@ -1267,6 +1267,12 @@ body.coachmark-open #top-strip.strip--dim {
   z-index: 1;
   flex: 1;
   min-height: 0; /* let the flex child actually shrink */
+  /* Clear the floating #top-strip (14px offset + 54px tall + breathing room).
+     The streak header used to do this; it was removed with scoring. Column
+     flex so the inner block can centre vertically via auto margins. */
+  padding-top: calc(74px + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* Hide scrollbars cross-browser — content still scrolls, gutter doesn't. */
@@ -1278,7 +1284,10 @@ body.coachmark-open #top-strip.strip--dim {
 
 .learn-hub__inner {
   max-width: 1080px;
-  margin: 0 auto;
+  width: 100%;
+  /* auto on every side: centred in the space below the strip; when content
+     is taller than that, the margins drop to 0 and it scrolls normally. */
+  margin: auto;
   padding: 28px 40px 48px;
   display: flex;
   flex-direction: column;
