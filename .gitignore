@@ -56,3 +56,6 @@ out/
 # Release signing keys live outside the repo (~/.config/midee-release)
 *.jks
 *.keystore
+
+# Stray downloads saved relative to the project
+/home/
