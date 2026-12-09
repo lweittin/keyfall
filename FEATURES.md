@@ -9,7 +9,7 @@ Feature Removal
 
 Bugs
 
->choosing any instrument other than the default piano will cause the audio crackle issue. Certain instruments will permanently stop the audio from functioning correctly and require a hard restart of the program in order to fix.
+> ✅ DONE — choosing any instrument other than the default piano will cause the audio crackle issue. Certain instruments will permanently stop the audio from functioning correctly and require a hard restart of the program in order to fix.
  
 
 Learning Tab
