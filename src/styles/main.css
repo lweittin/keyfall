@@ -7186,6 +7186,22 @@ body.canvas-hidden #kbd-resizer {
   }
 }
 
+.customize-transpose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.customize-transpose .hud-transpose {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.customize-transpose .hud-transpose.is-disabled {
+  opacity: 0.4;
+}
+
 /* ─── Short screens (a phone held sideways) ──────────────────────── */
 /* Every other home rule keys off width, so on a ~360-410px-tall landscape
    phone the stacked card (title, CTAs, sample row, links) ran past both

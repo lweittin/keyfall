@@ -40,6 +40,9 @@ describe('Appearance panel lifecycle', () => {
       onSelectParticle: vi.fn(),
       onToggleChord: vi.fn(),
       onToggleNoteLabels: vi.fn(),
+      transpose: () => 0,
+      canTranspose: () => false,
+      onTranspose: vi.fn(),
       onSelectLocale: vi.fn(),
     })
   })
@@ -121,5 +124,56 @@ describe('Appearance panel lifecycle', () => {
     expect(triggerHost.childElementCount).toBe(0)
     expect(panelHost.childElementCount).toBe(0)
     expect(document.body.classList.contains('appearance-open')).toBe(false)
+  })
+})
+
+describe('Settings transpose row', () => {
+  function build(opts: { value: number; can: boolean }) {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false })),
+    )
+    const triggerHost = document.createElement('div')
+    const panelHost = document.createElement('div')
+    document.body.append(triggerHost, panelHost)
+    const onTranspose = vi.fn()
+    const menu = new CustomizeMenu(triggerHost, panelHost, THEMES, PARTICLE_STYLES, {
+      onSelectTheme: vi.fn(),
+      onSelectParticle: vi.fn(),
+      onToggleChord: vi.fn(),
+      onToggleNoteLabels: vi.fn(),
+      onSelectLocale: vi.fn(),
+      transpose: () => opts.value,
+      canTranspose: () => opts.can,
+      onTranspose,
+    })
+    const btn = (label: string) =>
+      panelHost.querySelector<HTMLButtonElement>(`.customize-transpose [aria-label="${label}"]`)!
+    return { menu, onTranspose, btn, panelHost }
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.unstubAllGlobals()
+  })
+
+  it('steps and resets the song transpose in Play mode', () => {
+    const { menu, onTranspose, btn, panelHost } = build({ value: 2, can: true })
+    expect(panelHost.querySelector('.customize-transpose .hud-transpose-val')!.textContent).toBe(
+      '+2',
+    )
+    btn('Transpose up one semitone').click()
+    btn('Transpose down one semitone').click()
+    btn('Reset transpose to zero').click()
+    expect(onTranspose.mock.calls).toEqual([[3], [1], [0]])
+    menu.dispose()
+  })
+
+  it('is disabled when there is no song in Play mode', () => {
+    const { menu, btn } = build({ value: 0, can: false })
+    expect(btn('Transpose up one semitone').disabled).toBe(true)
+    expect(btn('Transpose down one semitone').disabled).toBe(true)
+    expect(btn('Reset transpose to zero').disabled).toBe(true)
+    menu.dispose()
   })
 })

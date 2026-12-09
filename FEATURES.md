@@ -28,7 +28,7 @@ Learning Tab
 
 Play mode
 
->move transpose button into the setting menu
+> ✅ DONE — move transpose button into the setting menu
 
 >The controls in the play menu are very squished, maybe use the same formatting as Learning mode to keep the UI clean, break it up into two tiers with the track bar  and play button on top, sliders for playback speed, note height, mute button on the bottom.
 

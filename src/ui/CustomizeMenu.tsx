@@ -3,7 +3,9 @@ import { render } from 'solid-js/web'
 import { LOCALES, type LocaleCode, locale, t } from '../i18n'
 import type { ParticleStyle, ParticleStyleInfo } from '../renderer/particleStyles'
 import { accentCSS, type Theme } from '../renderer/theme'
+import { TRANSPOSE_LIMIT } from '../store/state'
 import { trackEvent } from '../telemetry'
+import { formatTranspose } from './ControlsView'
 import { icons } from './icons'
 import { FEEDBACK_URL, isNarrowViewport } from './utils'
 
@@ -21,6 +23,9 @@ export interface CustomizeMenuCallbacks {
   onToggleChord: () => void
   onToggleNoteLabels: () => void
   onSelectLocale: (code: LocaleCode) => void
+  transpose: () => number
+  canTranspose: () => boolean
+  onTranspose: (semitones: number) => void
 }
 
 interface TriggerProps {
@@ -71,6 +76,9 @@ interface MenuProps {
   onToggleChord: () => void
   onToggleNoteLabels: () => void
   onSelectLocale: (code: LocaleCode) => void
+  transpose: () => number
+  canTranspose: () => boolean
+  onTranspose: (semitones: number) => void
   onClose: () => void
   registerEl: (el: HTMLElement) => void
 }
@@ -206,6 +214,44 @@ function MenuView(props: MenuProps) {
               )}
             </For>
           </div>
+        </div>
+
+        {/* Per-song pitch shift, Play mode only. The value resets it to 0. */}
+        <div class="customize-section customize-transpose">
+          <span class="customize-toggle-body">
+            <span class="customize-toggle-name">{t('customize.transpose')}</span>
+            <span class="customize-toggle-sub">{t('customize.transpose.sub')}</span>
+          </span>
+          <span class="hud-transpose" classList={{ 'is-disabled': !props.canTranspose() }}>
+            <button
+              type="button"
+              class="hud-transpose-step"
+              aria-label={t('hud.aria.transposeDown')}
+              disabled={!props.canTranspose() || props.transpose() <= -TRANSPOSE_LIMIT}
+              onClick={() => props.onTranspose(props.transpose() - 1)}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              class="hud-transpose-val"
+              data-off={props.transpose() === 0 ? undefined : ''}
+              aria-label={t('hud.aria.transposeReset')}
+              disabled={!props.canTranspose()}
+              onClick={() => props.onTranspose(0)}
+            >
+              {formatTranspose(props.transpose())}
+            </button>
+            <button
+              type="button"
+              class="hud-transpose-step"
+              aria-label={t('hud.aria.transposeUp')}
+              disabled={!props.canTranspose() || props.transpose() >= TRANSPOSE_LIMIT}
+              onClick={() => props.onTranspose(props.transpose() + 1)}
+            >
+              +
+            </button>
+          </span>
         </div>
 
         <div class="customize-section customize-section--toggle">
@@ -413,6 +459,9 @@ export class CustomizeMenu {
           onToggleChord={() => callbacks.onToggleChord()}
           onToggleNoteLabels={() => callbacks.onToggleNoteLabels()}
           onSelectLocale={(code) => callbacks.onSelectLocale(code)}
+          transpose={() => callbacks.transpose()}
+          canTranspose={() => callbacks.canTranspose()}
+          onTranspose={(n) => callbacks.onTranspose(n)}
           onClose={() => this.close(true)}
           registerEl={(el) => {
             this.menu = el

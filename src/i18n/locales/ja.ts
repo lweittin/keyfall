@@ -74,6 +74,8 @@ const ja: Messages = {
   'customize.chord.sub': '鳴っている音をコード名で表示 · ライブモード',
   'customize.noteLabels': '音名表示',
   'customize.noteLabels.sub': '落ちてくるノートに音名を表示 · 合わせて演奏',
+  'customize.transpose': '移調',
+  'customize.transpose.sub': '曲の音程を半音単位でずらす · 再生モード',
   'customize.language': '言語',
   'feedback.menu': 'フィードバックと機能リクエスト',
   'feedback.postSession': 'もっとこうしたい？ご意見をお寄せください',

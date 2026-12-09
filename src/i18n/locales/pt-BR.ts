@@ -77,6 +77,8 @@ const ptBR: Messages = {
   'customize.chord.sub': 'Nomeia o que está soando · modo ao vivo',
   'customize.noteLabels': 'Nomes das notas',
   'customize.noteLabels.sub': 'Rotula as notas que caem · toque junto',
+  'customize.transpose': 'Transpor',
+  'customize.transpose.sub': 'Muda o tom da música em semitons · modo Tocar',
   'customize.language': 'Idioma',
   'feedback.menu': 'Feedback e sugestões',
   'feedback.postSession': 'Quer que funcione diferente? Conte pra gente',

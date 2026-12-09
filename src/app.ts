@@ -325,7 +325,6 @@ export class App {
         this.liveNotes.reset()
       },
       onZoom: (pps) => this.renderer.setZoom(pps),
-      onTranspose: (semitones) => this.applyTranspose(semitones),
       onThemeCycle: () => this.cycleTheme(),
       onOpenTracks: () => this.trackPanel.toggle(),
       onOpenFile: () => this.openFilePicker(),
@@ -470,6 +469,13 @@ export class App {
         onSelectParticle: (idx) => this.setParticleByIndex(idx, 'menu'),
         onToggleChord: () => this.toggleChordOverlay(),
         onToggleNoteLabels: () => this.toggleNoteLabels(),
+        // Transpose lives in Settings now. Read straight from the store (a
+        // Solid store, so the menu stays reactive); only a song in Play mode
+        // can be transposed.
+        transpose: () => this.store.state.transpose,
+        canTranspose: () =>
+          this.store.state.mode === 'play' && this.store.state.loadedMidi !== null,
+        onTranspose: (semitones) => this.applyTranspose(semitones),
         // Locale change is rare, and almost every part of the UI was built
         // with the previous locale baked in via template literals. Reload
         // is the simplest correct path: persistence happens in setLocale,

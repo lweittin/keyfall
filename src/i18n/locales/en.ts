@@ -98,6 +98,8 @@ export const en = {
   'customize.chord.sub': "Name what's sounding · live mode",
   'customize.noteLabels': 'Note names',
   'customize.noteLabels.sub': 'Label the falling notes · play along',
+  'customize.transpose': 'Transpose',
+  'customize.transpose.sub': 'Shift the song’s pitch in semitones · Play mode',
   'customize.language': 'Language',
   'feedback.menu': 'Feedback & feature requests',
   'feedback.postSession': 'Wish this worked differently? Tell us',
