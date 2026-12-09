@@ -31,15 +31,31 @@ jobs:
       - run: npm run build
       - run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build signed release APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Release signing secrets are missing (ANDROID_KEYSTORE_BASE64 etc.)"
+            exit 1
+          fi
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/midee-release.jks"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+          versionName=$(grep -m1 'versionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/midee-$versionName.apk"
+          echo "VERSION_NAME=$versionName" >> "$GITHUB_ENV"
 
-      - name: Publish APK to a release
+      # The version in app/build.gradle names the release: v1.0 now; bump
+      # versionName (and versionCode) for the next one.
+      - name: Publish APK to the release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Latest APK
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v${{ env.VERSION_NAME }}
+          name: midee ${{ env.VERSION_NAME }}
+          make_latest: true
+          files: ${{ runner.temp }}/midee-${{ env.VERSION_NAME }}.apk

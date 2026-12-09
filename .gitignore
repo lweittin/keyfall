@@ -52,3 +52,7 @@ out/
 
 # Source SoundFonts (rendered to public/instrument-samples/)
 *.sf2
+
+# Release signing keys live outside the repo (~/.config/midee-release)
+*.jks
+*.keystore
