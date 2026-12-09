@@ -9,7 +9,7 @@ Your terminal is fish, so avoid bash-only syntax in commands it gives you.
 Run npm run typecheck (or npm run check) before every commit. The Playwright e2e workflow fails upstream for unrelated reasons, so ignore it.
 Strip the analytics (PostHog and Vercel) from the app build.
 Features follow the pattern we used: Play mode gets a slider, Learn mode keeps toggles.
-Uninstall the old APK before installing a new one, because each build has a new debug signature.
+Builds are signed with a fixed release key (CI secrets; key backed up in ~/.config/midee-release), so a new APK installs over the old one. The fork is github.com/lweittin/keyfall; each push updates the release named after versionName in android/app/build.gradle (v1.0 now).
 
 midee: a browser-native MIDI visualizer/studio (static Vite SPA, deployed to Vercel at midee.app). Plays `.mid` files on an 88-key PixiJS piano roll, takes live input (Web MIDI or QWERTY), loops/records, runs learning exercises, and exports MP4/MP3/WAV entirely client-side (WebCodecs + Mediabunny). Also wrapped as an Android app via Capacitor.
 
