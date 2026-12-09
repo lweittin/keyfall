@@ -164,7 +164,9 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
   })
   onCleanup(tickUnsub)
 
-  const isWaitOn = () => engine.practice.isEnabled
+  // Read the reactive status signal, not the plain `isEnabled` getter: the
+  // getter isn't tracked, so the button's on/off look never updated.
+  const isWaitOn = () => engine.practice.status.value.enabled
 
   const loopBandStyle = createMemo<Record<string, string>>(() => {
     const dur = engine.state.duration

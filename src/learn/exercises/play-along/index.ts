@@ -220,6 +220,10 @@ class PlayAlongExercise implements Exercise {
   // highlight and scoring behave exactly as if you had pressed the keys.
   private skipToNextNote(): void {
     const practice = this.engine.practice
+    // Stepping only makes sense with Wait on. While Wait is off the engine
+    // doesn't track the next step (it could point back in time) and ignores
+    // presses, so turn it on first; that re-finds the step from the playhead.
+    if (!practice.isEnabled) this.engine.setWaitEnabled(true)
     const step = practice.peekNextStep()
     if (!step) return
     const { clock, input } = this.ctx.services

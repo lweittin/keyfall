@@ -865,3 +865,48 @@ describe('PlayAlongEngine loop seed width', () => {
     expect(engine.state.loopRegion).toEqual({ start: 0, end: 5 })
   })
 })
+
+describe('PlayAlongEngine wait toggle', () => {
+  it('turning Wait off while holding at a note lets playback carry on', () => {
+    const { services, clock, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi())
+    engine.setWaitEnabled(true)
+    engine.play()
+    clock.emit(2) // reaches the first chord → wait engages, clock paused
+    expect(engine.practice.isWaiting).toBe(true)
+    expect(clock.playing).toBe(false)
+
+    engine.setWaitEnabled(false)
+    expect(clock.playing).toBe(true)
+    expect(learnState.state.status).toBe('playing')
+  })
+
+  it('does not start playback when Wait is turned off while the user is paused', () => {
+    const { services, clock, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi())
+    engine.setWaitEnabled(true)
+    engine.play()
+    clock.emit(2)
+    engine.pause()
+
+    engine.setWaitEnabled(false)
+    expect(clock.playing).toBe(false)
+  })
+
+  it('turning Wait back on stops at the very next note again', () => {
+    const { services, clock, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi())
+    engine.setWaitEnabled(false)
+    engine.play()
+    clock.emit(3) // past the first chord with Wait off — no stop
+    expect(clock.playing).toBe(true)
+
+    engine.setWaitEnabled(true)
+    clock.emit(4) // the next chord
+    expect(engine.practice.isWaiting).toBe(true)
+    expect(clock.playing).toBe(false)
+  })
+})

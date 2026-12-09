@@ -16,7 +16,7 @@ Bugs
 
 Learning Tab
 
->wait mode is not working as intended. Pressing the button only occasionally working as intended and allows the piano roll to progress without stopping it. This should work every time the button is pressed. Pressing it a second time should resume the process of stopping at each individual note.
+> ✅ DONE — wait mode is not working as intended. Pressing the button only occasionally working as intended and allows the piano roll to progress without stopping it. This should work every time the button is pressed. Pressing it a second time should resume the process of stopping at each individual note.
 
 >Remove the record/score system. Without a midi keyboard it’s a waste of real estate.
 

@@ -298,7 +298,17 @@ export class PlayAlongEngine {
   }
 
   setWaitEnabled(enabled: boolean): void {
+    // Turning Wait off while it's holding the roll at a note: PracticeEngine
+    // drops the hold silently, which used to leave the clock paused so the
+    // press looked like it did nothing. If the user wants playback, let the
+    // roll carry on right away.
+    const releasesHold = !enabled && this.practice.isWaiting
     this.practice.setEnabled(enabled)
+    if (releasesHold && this.active && this.state.userWantsToPlay) {
+      // Status before clock, as in play().
+      this.opts.learnState.setState('status', 'playing')
+      this.opts.services.clock.play()
+    }
   }
 
   setSpeedPreset(pct: number): void {
