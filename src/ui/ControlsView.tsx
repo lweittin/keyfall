@@ -336,280 +336,287 @@ export function HudView(props: HudProps) {
       onReopen={props.onReopen}
     >
       <div class="hud-bar">
-        <div class="hud-group hud-group--transport">
-          <button
-            type="button"
-            class="btn-skip"
-            id="hud-skip-back"
-            aria-label={t('hud.aria.skipBack')}
-            data-tip={t('hud.skipBack')}
-            onClick={() => props.onSkipBack()}
-            innerHTML={icons.skipBack()}
-          />
-          <button
-            type="button"
-            class="btn-play"
-            classList={{ 'btn-play--loading': props.instrumentLoading() }}
-            id="hud-play"
-            aria-label={t('hud.aria.play')}
-            data-tip={t('hud.play')}
-            data-playing={props.playing() ? 'true' : 'false'}
-            onClick={() => props.onPlay()}
-            innerHTML={props.playing() ? icons.pause() : icons.play()}
-          />
-          <button
-            type="button"
-            class="btn-skip"
-            id="hud-skip-fwd"
-            aria-label={t('hud.aria.skipFwd')}
-            data-tip={t('hud.skipFwd')}
-            onClick={() => props.onSkipFwd()}
-            innerHTML={icons.skipForward()}
-          />
-        </div>
-
-        <div class="hud-divider hud-group--transport" />
-
-        <div class="scrubber-wrap hud-group--transport">
-          <span class="time-display" id="hud-time" ref={(el) => props.registerTime(el)}>
-            0:00
-          </span>
-          <input
-            ref={(el) => props.registerScrubber(el)}
-            type="range"
-            id="hud-scrubber"
-            class="scrubber"
-            min="0"
-            max="100"
-            step="0.1"
-            value="0"
-            aria-label={t('hud.aria.seek')}
-            onMouseDown={() => props.onScrubberDown()}
-            onTouchStart={() => props.onScrubberTouch()}
-            onInput={() => props.onScrubberInput()}
-            onChange={() => props.onScrubberChange()}
-          />
-          <span class="time-display dim" id="hud-duration" ref={(el) => props.registerDuration(el)}>
-            0:00
-          </span>
-        </div>
-
-        <div class="hud-divider hud-group--transport" />
-
-        {/* Tooltips live on the two children, NOT on the group: a data-tip
-            nested inside another data-tip renders both bubbles at once. */}
-        <div class="ctrl-group">
-          <button
-            type="button"
-            class="ctrl-icon ctrl-icon--btn"
-            data-tip={props.volume() === 0 ? t('hud.unmute') : t('hud.mute')}
-            aria-label={props.volume() === 0 ? t('hud.unmute') : t('hud.mute')}
-            aria-pressed={props.volume() === 0}
-            onClick={() => props.onVolume(props.volume() === 0 ? restoreVolume() : 0)}
-            innerHTML={props.volume() === 0 ? icons.volumeMuted() : icons.volume()}
-          />
-          <input
-            type="range"
-            id="hud-volume"
-            class="mini-slider"
-            min="0"
-            max="1"
-            step="0.02"
-            value={props.volume()}
-            /* The tooltip CSS matches :active as well as :hover, so this stays
-               up during the drag and reads out live. */
-            data-tip={`${t('hud.volume')} · ${Math.round(props.volume() * 100)}%`}
-            style={{ '--pct': `${props.volume() * 100}%` }}
-            aria-label={t('hud.aria.volume')}
-            onInput={(e) => props.onVolume(parseFloat(e.currentTarget.value))}
-          />
-        </div>
-
-        {/* Every other neighbouring group is separated; without this the bare
-            chip reads as part of the volume control sitting beside it. */}
-        <div class="hud-divider hud-group--transport" />
-
-        <div class="ctrl-group hud-group--transport" data-tip={t('hud.speed')}>
-          {/* Shift reverses — that also covers the keyboard, since Enter on a
-              focused button fires a click carrying the modifier. */}
-          <button
-            type="button"
-            class="speed-chip"
-            id="hud-speed-val"
-            data-off={props.speed() === 1 ? undefined : ''}
-            aria-label={t('hud.aria.speed')}
-            onClick={() => props.onSpeed(1)}
-          >
-            {props.speedLabel()}
-          </button>
-          {/* Slider for fine control; the chip shows the value and resets to 1x.
-              The 1x notch is magnetic. No data-tip here: the group already has one. */}
-          <input
-            type="range"
-            id="hud-speed"
-            class="mini-slider"
-            min="0.25"
-            max="2"
-            step="0.05"
-            value={props.speed()}
-            style={{ '--pct': `${((props.speed() - 0.25) / 1.75) * 100}%`, width: '96px' }}
-            aria-label={t('hud.aria.speed')}
-            onInput={(e) => {
-              const v = snapTo(parseFloat(e.currentTarget.value), 1, 0.04)
-              e.currentTarget.value = String(v)
-              props.onSpeed(v)
-            }}
-          />
-        </div>
-
-        <div class="hud-divider" />
-
-        {/* Percentage of the default, not raw pixels-per-second: 200 means
-            nothing to a user, "100%" places you against the norm. */}
-        <div
-          class="ctrl-group"
-          data-tip={`${t('hud.zoom')} · ${Math.round((props.zoom() / ZOOM_DEFAULT) * 100)}%`}
-        >
-          <span class="ctrl-icon" innerHTML={icons.zoom()} />
-          <input
-            type="range"
-            id="hud-zoom"
-            class="mini-slider mini-slider--zoom mini-slider--detent"
-            min={ZOOM_MIN}
-            max={ZOOM_MAX}
-            step="10"
-            value={props.zoom()}
-            style={{
-              '--pct': `${((props.zoom() - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100}%`,
-              '--detent': `${((ZOOM_DEFAULT - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100}%`,
-            }}
-            aria-label={t('hud.aria.zoom')}
-            onInput={(e) => {
-              const el = e.currentTarget
-              const snapped = snapTo(parseFloat(el.value), ZOOM_DEFAULT, 15)
-              // Pin the element itself. Writing the same value back to the
-              // signal is a no-op in Solid, so without this the store snaps but
-              // the DOM keeps the value the browser just set — the thumb slides
-              // free across the whole detent band while zoom sits at default.
-              if (parseFloat(el.value) !== snapped) el.value = String(snapped)
-              props.onZoom(snapped)
-            }}
-            onDblClick={() => props.onZoom(ZOOM_DEFAULT)}
-          />
-        </div>
-
-        <div class="hud-divider hud-group--live" />
-
-        <div
-          class="hud-metro hud-group--live"
-          classList={{ 'hud-metro--on': props.metroRunning() }}
-          id="hud-metro-group"
-          onWheel={(e) => {
-            e.preventDefault()
-            props.onBpmWheel(e)
-          }}
-        >
-          <button
-            class="hud-metro-toggle"
-            classList={{ 'hud-metro-toggle--on': props.metroRunning() }}
-            id="hud-metro"
-            type="button"
-            aria-label={t('hud.aria.metronomeToggle')}
-            data-tip={t('hud.metronome')}
-            onClick={() => props.onMetroToggle()}
-          >
-            <span class="hud-metro-icon" innerHTML={icons.metronome()} />
-            <span
-              class="hud-metro-beat"
-              aria-hidden="true"
-              ref={(el) => props.registerMetroBeat(el)}
+        {/* Two tiers, like Learn's controls: transport + progress on top,
+            speed / note height / volume below. One squeezed row was unreadable
+            on a phone held sideways. */}
+        <div class="hud-tier hud-tier--top">
+          <div class="hud-group hud-group--transport">
+            <button
+              type="button"
+              class="btn-skip"
+              id="hud-skip-back"
+              aria-label={t('hud.aria.skipBack')}
+              data-tip={t('hud.skipBack')}
+              onClick={() => props.onSkipBack()}
+              innerHTML={icons.skipBack()}
             />
-          </button>
-          <button
-            class="hud-metro-step"
-            id="hud-metro-dec"
-            type="button"
-            aria-label={t('hud.aria.bpmDec')}
-            data-tip={t('hud.bpm')}
-            onClick={() => props.onBpmDec()}
-          >
-            −
-          </button>
-          <span class="hud-metro-bpm" id="hud-metro-bpm" data-tip={t('hud.bpm')} tabindex="0">
-            {props.metroBpm()}
-          </span>
-          <button
-            class="hud-metro-step"
-            id="hud-metro-inc"
-            type="button"
-            aria-label={t('hud.aria.bpmInc')}
-            data-tip={t('hud.bpm')}
-            onClick={() => props.onBpmInc()}
-          >
-            +
-          </button>
+            <button
+              type="button"
+              class="btn-play"
+              classList={{ 'btn-play--loading': props.instrumentLoading() }}
+              id="hud-play"
+              aria-label={t('hud.aria.play')}
+              data-tip={t('hud.play')}
+              data-playing={props.playing() ? 'true' : 'false'}
+              onClick={() => props.onPlay()}
+              innerHTML={props.playing() ? icons.pause() : icons.play()}
+            />
+            <button
+              type="button"
+              class="btn-skip"
+              id="hud-skip-fwd"
+              aria-label={t('hud.aria.skipFwd')}
+              data-tip={t('hud.skipFwd')}
+              onClick={() => props.onSkipFwd()}
+              innerHTML={icons.skipForward()}
+            />
+          </div>
+
+          <div class="hud-divider hud-group--transport" />
+
+          <div class="scrubber-wrap hud-group--transport">
+            <span class="time-display" id="hud-time" ref={(el) => props.registerTime(el)}>
+              0:00
+            </span>
+            <input
+              ref={(el) => props.registerScrubber(el)}
+              type="range"
+              id="hud-scrubber"
+              class="scrubber"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+              aria-label={t('hud.aria.seek')}
+              onMouseDown={() => props.onScrubberDown()}
+              onTouchStart={() => props.onScrubberTouch()}
+              onInput={() => props.onScrubberInput()}
+              onChange={() => props.onScrubberChange()}
+            />
+            <span
+              class="time-display dim"
+              id="hud-duration"
+              ref={(el) => props.registerDuration(el)}
+            >
+              0:00
+            </span>
+          </div>
         </div>
 
-        <button
-          class="hud-session-btn hud-group--live"
-          classList={{ 'hud-session-btn--on': props.sessionRecording() }}
-          id="hud-session"
-          type="button"
-          aria-label={t('hud.aria.session')}
-          data-tip={t('hud.record')}
-          onClick={() => props.onSession()}
-        >
-          <span class="hud-session-dot" aria-hidden="true" />
-          <span class="hud-session-label" id="hud-session-label">
-            {props.sessionLabel()}
-          </span>
-        </button>
+        <div class="hud-tier hud-tier--bottom">
+          <div class="ctrl-group hud-group--transport" data-tip={t('hud.speed')}>
+            {/* Shift reverses — that also covers the keyboard, since Enter on a
+                focused button fires a click carrying the modifier. */}
+            <button
+              type="button"
+              class="speed-chip"
+              id="hud-speed-val"
+              data-off={props.speed() === 1 ? undefined : ''}
+              aria-label={t('hud.aria.speed')}
+              onClick={() => props.onSpeed(1)}
+            >
+              {props.speedLabel()}
+            </button>
+            {/* Slider for fine control; the chip shows the value and resets to 1x.
+                The 1x notch is magnetic. No data-tip here: the group already has one. */}
+            <input
+              type="range"
+              id="hud-speed"
+              class="mini-slider"
+              min="0.25"
+              max="2"
+              step="0.05"
+              value={props.speed()}
+              style={{ '--pct': `${((props.speed() - 0.25) / 1.75) * 100}%`, width: '96px' }}
+              aria-label={t('hud.aria.speed')}
+              onInput={(e) => {
+                const v = snapTo(parseFloat(e.currentTarget.value), 1, 0.04)
+                e.currentTarget.value = String(v)
+                props.onSpeed(v)
+              }}
+            />
+          </div>
 
-        <button
-          class="hud-loop-btn hud-group--live"
-          id="hud-loop"
-          type="button"
-          aria-label={t('hud.aria.loop')}
-          data-tip={t('hud.loop')}
-          data-loop-state={props.loopState()}
-          style={{ '--loop-progress': `${props.loopProgressDeg()}deg` }}
-          onClick={() => props.onLoop()}
-        >
-          <span class="hud-loop-icon" innerHTML={icons.loop()} />
-          <span class="hud-loop-label" id="hud-loop-label">
-            {props.loopLabel()}
-          </span>
-        </button>
-        <button
-          class="hud-loop-undo hud-group--live"
-          classList={{ hidden: !props.loopUndoVisible() }}
-          id="hud-loop-undo"
-          type="button"
-          aria-label={t('hud.aria.loopUndo')}
-          data-tip={t('hud.loopUndo')}
-          onClick={() => props.onLoopUndo()}
-          innerHTML={icons.undo()}
-        />
-        <button
-          class="hud-loop-save hud-group--live"
-          classList={{ hidden: !props.loopSaveVisible() }}
-          id="hud-loop-save"
-          type="button"
-          aria-label={t('hud.aria.loopSave')}
-          data-tip={t('hud.loopSave')}
-          onClick={() => props.onLoopSave()}
-          innerHTML={icons.download()}
-        />
-        <button
-          class="hud-loop-clear hud-group--live"
-          classList={{ hidden: !props.loopActive() }}
-          id="hud-loop-clear"
-          type="button"
-          aria-label={t('hud.aria.loopClear')}
-          data-tip={t('hud.loopClear')}
-          onClick={() => props.onLoopClear()}
-          innerHTML={icons.close()}
-        />
+          <div class="hud-divider" />
+
+          {/* Percentage of the default, not raw pixels-per-second: 200 means
+              nothing to a user, "100%" places you against the norm. */}
+          <div
+            class="ctrl-group"
+            data-tip={`${t('hud.zoom')} · ${Math.round((props.zoom() / ZOOM_DEFAULT) * 100)}%`}
+          >
+            <span class="ctrl-icon" innerHTML={icons.zoom()} />
+            <input
+              type="range"
+              id="hud-zoom"
+              class="mini-slider mini-slider--zoom mini-slider--detent"
+              min={ZOOM_MIN}
+              max={ZOOM_MAX}
+              step="10"
+              value={props.zoom()}
+              style={{
+                '--pct': `${((props.zoom() - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100}%`,
+                '--detent': `${((ZOOM_DEFAULT - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100}%`,
+              }}
+              aria-label={t('hud.aria.zoom')}
+              onInput={(e) => {
+                const el = e.currentTarget
+                const snapped = snapTo(parseFloat(el.value), ZOOM_DEFAULT, 15)
+                // Pin the element itself. Writing the same value back to the
+                // signal is a no-op in Solid, so without this the store snaps but
+                // the DOM keeps the value the browser just set — the thumb slides
+                // free across the whole detent band while zoom sits at default.
+                if (parseFloat(el.value) !== snapped) el.value = String(snapped)
+                props.onZoom(snapped)
+              }}
+              onDblClick={() => props.onZoom(ZOOM_DEFAULT)}
+            />
+          </div>
+
+          <div class="hud-divider" />
+
+          {/* Tooltips live on the two children, NOT on the group: a data-tip
+              nested inside another data-tip renders both bubbles at once. */}
+          <div class="ctrl-group">
+            <button
+              type="button"
+              class="ctrl-icon ctrl-icon--btn"
+              data-tip={props.volume() === 0 ? t('hud.unmute') : t('hud.mute')}
+              aria-label={props.volume() === 0 ? t('hud.unmute') : t('hud.mute')}
+              aria-pressed={props.volume() === 0}
+              onClick={() => props.onVolume(props.volume() === 0 ? restoreVolume() : 0)}
+              innerHTML={props.volume() === 0 ? icons.volumeMuted() : icons.volume()}
+            />
+            <input
+              type="range"
+              id="hud-volume"
+              class="mini-slider"
+              min="0"
+              max="1"
+              step="0.02"
+              value={props.volume()}
+              /* The tooltip CSS matches :active as well as :hover, so this stays
+                 up during the drag and reads out live. */
+              data-tip={`${t('hud.volume')} · ${Math.round(props.volume() * 100)}%`}
+              style={{ '--pct': `${props.volume() * 100}%` }}
+              aria-label={t('hud.aria.volume')}
+              onInput={(e) => props.onVolume(parseFloat(e.currentTarget.value))}
+            />
+          </div>
+
+          <div class="hud-divider hud-group--live" />
+
+          <div
+            class="hud-metro hud-group--live"
+            classList={{ 'hud-metro--on': props.metroRunning() }}
+            id="hud-metro-group"
+            onWheel={(e) => {
+              e.preventDefault()
+              props.onBpmWheel(e)
+            }}
+          >
+            <button
+              class="hud-metro-toggle"
+              classList={{ 'hud-metro-toggle--on': props.metroRunning() }}
+              id="hud-metro"
+              type="button"
+              aria-label={t('hud.aria.metronomeToggle')}
+              data-tip={t('hud.metronome')}
+              onClick={() => props.onMetroToggle()}
+            >
+              <span class="hud-metro-icon" innerHTML={icons.metronome()} />
+              <span
+                class="hud-metro-beat"
+                aria-hidden="true"
+                ref={(el) => props.registerMetroBeat(el)}
+              />
+            </button>
+            <button
+              class="hud-metro-step"
+              id="hud-metro-dec"
+              type="button"
+              aria-label={t('hud.aria.bpmDec')}
+              data-tip={t('hud.bpm')}
+              onClick={() => props.onBpmDec()}
+            >
+              −
+            </button>
+            <span class="hud-metro-bpm" id="hud-metro-bpm" data-tip={t('hud.bpm')} tabindex="0">
+              {props.metroBpm()}
+            </span>
+            <button
+              class="hud-metro-step"
+              id="hud-metro-inc"
+              type="button"
+              aria-label={t('hud.aria.bpmInc')}
+              data-tip={t('hud.bpm')}
+              onClick={() => props.onBpmInc()}
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            class="hud-session-btn hud-group--live"
+            classList={{ 'hud-session-btn--on': props.sessionRecording() }}
+            id="hud-session"
+            type="button"
+            aria-label={t('hud.aria.session')}
+            data-tip={t('hud.record')}
+            onClick={() => props.onSession()}
+          >
+            <span class="hud-session-dot" aria-hidden="true" />
+            <span class="hud-session-label" id="hud-session-label">
+              {props.sessionLabel()}
+            </span>
+          </button>
+
+          <button
+            class="hud-loop-btn hud-group--live"
+            id="hud-loop"
+            type="button"
+            aria-label={t('hud.aria.loop')}
+            data-tip={t('hud.loop')}
+            data-loop-state={props.loopState()}
+            style={{ '--loop-progress': `${props.loopProgressDeg()}deg` }}
+            onClick={() => props.onLoop()}
+          >
+            <span class="hud-loop-icon" innerHTML={icons.loop()} />
+            <span class="hud-loop-label" id="hud-loop-label">
+              {props.loopLabel()}
+            </span>
+          </button>
+          <button
+            class="hud-loop-undo hud-group--live"
+            classList={{ hidden: !props.loopUndoVisible() }}
+            id="hud-loop-undo"
+            type="button"
+            aria-label={t('hud.aria.loopUndo')}
+            data-tip={t('hud.loopUndo')}
+            onClick={() => props.onLoopUndo()}
+            innerHTML={icons.undo()}
+          />
+          <button
+            class="hud-loop-save hud-group--live"
+            classList={{ hidden: !props.loopSaveVisible() }}
+            id="hud-loop-save"
+            type="button"
+            aria-label={t('hud.aria.loopSave')}
+            data-tip={t('hud.loopSave')}
+            onClick={() => props.onLoopSave()}
+            innerHTML={icons.download()}
+          />
+          <button
+            class="hud-loop-clear hud-group--live"
+            classList={{ hidden: !props.loopActive() }}
+            id="hud-loop-clear"
+            type="button"
+            aria-label={t('hud.aria.loopClear')}
+            data-tip={t('hud.loopClear')}
+            onClick={() => props.onLoopClear()}
+            innerHTML={icons.close()}
+          />
+        </div>
       </div>
     </FloatingHud>
   )

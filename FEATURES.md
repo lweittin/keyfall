@@ -30,7 +30,7 @@ Play mode
 
 > ✅ DONE — move transpose button into the setting menu
 
->The controls in the play menu are very squished, maybe use the same formatting as Learning mode to keep the UI clean, break it up into two tiers with the track bar  and play button on top, sliders for playback speed, note height, mute button on the bottom.
+> ✅ DONE (two tiers: transport + progress | speed, note height, volume) — The controls in the play menu are very squished, maybe use the same formatting as Learning mode to keep the UI clean, break it up into two tiers with the track bar  and play button on top, sliders for playback speed, note height, mute button on the bottom.
 
 > Remove volume slider from controls, possibly set a global volume in the setting menu defaulted to 100%, volume can be controlled with the phone itself.
 

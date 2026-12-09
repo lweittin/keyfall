@@ -3273,7 +3273,8 @@ body.coachmark-open #top-strip.strip--dim {
   opacity: 0;
   pointer-events: none;
   max-width: min(760px, calc(100vw - 32px));
-  height: 56px; /* fixed so bar doesn't resize between play↔live mode */
+  /* Two tiers now (see .hud-tier), so the height follows the content. */
+  height: auto;
   padding-right: 14px;
   transition: opacity 0.4s var(--ease-out);
 }
@@ -3299,10 +3300,31 @@ body.coachmark-open #top-strip.strip--dim {
    hud-bar only needs the flex layout that keeps buttons on one row. */
 .hud-bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 0;
   flex: 1;
   min-width: 0;
+}
+
+/* Play controls in two tiers, matching Learn's HUD: transport + progress on
+   top, speed / note height / volume below a hairline. */
+.hud-tier {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hud-tier--top .scrubber-wrap {
+  flex: 1 1 auto;
+}
+.hud-tier--bottom {
+  justify-content: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 .hud-group {
@@ -7081,8 +7103,8 @@ body.canvas-hidden #kbd-resizer {
     --hud-gap: 20px;
   }
   .hud-bar {
-    height: 48px;
-    padding: 0 12px;
+    height: auto;
+    padding: 6px 12px;
     border-radius: 18px;
     /* Same rationale as portrait: opaque + no backdrop blur so the HUD
        never looks transparent over the falling notes. */
