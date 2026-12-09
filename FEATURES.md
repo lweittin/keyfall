@@ -9,8 +9,10 @@ Feature Removal
 
 Bugs
 
-> ✅ DONE — choosing any instrument other than the default piano will cause the audio crackle issue. Certain instruments will permanently stop the audio from functioning correctly and require a hard restart of the program in order to fix.
+> ⏸ BACKBURNER (partly fixed: leaked instruments now disposed; some instruments still break audio, needs testing to find which) — choosing any instrument other than the default piano will cause the audio crackle issue. Certain instruments will permanently stop the audio from functioning correctly and require a hard restart of the program in order to fix.
  
+
+> ✅ DONE — add the Meowsic_Cat soundfont as an instrument (Cat preset)
 
 Learning Tab
 

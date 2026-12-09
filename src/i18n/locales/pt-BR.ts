@@ -442,6 +442,8 @@ const ptBR: Messages = {
   'instrument.violin.description': 'Cordas friccionadas · HD',
   'instrument.flute.name': 'Flauta',
   'instrument.flute.description': 'Sopro arejado · HD',
+  'instrument.cat.name': 'Gato Miausical',
+  'instrument.cat.description': 'Mia em cada tecla · HD',
   'instrument.marimba.name': 'Marimba',
   'instrument.marimba.description': 'Percussão amadeirada',
   'instrument.bells.name': 'Sinos',

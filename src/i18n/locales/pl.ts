@@ -434,6 +434,8 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'instrument.violin.description': 'Smyczki · HD',
   'instrument.flute.name': 'Flet',
   'instrument.flute.description': 'Powiewny, dęty · HD',
+  'instrument.cat.name': 'Muzyczny Kot',
+  'instrument.cat.description': 'Miauczy na każdym klawiszu · HD',
   'instrument.marimba.name': 'Marimba',
   'instrument.marimba.description': 'Drewniany, pałkowy',
   'instrument.bells.name': 'Dzwonki',

@@ -442,6 +442,8 @@ const es: Messages = {
   'instrument.violin.description': 'Cuerdas frotadas · HD',
   'instrument.flute.name': 'Flauta',
   'instrument.flute.description': 'Viento aireado · HD',
+  'instrument.cat.name': 'Gato Miausical',
+  'instrument.cat.description': 'Maúlla en cada tecla · HD',
   'instrument.marimba.name': 'Marimba',
   'instrument.marimba.description': 'Percusión de madera',
   'instrument.bells.name': 'Campanas',

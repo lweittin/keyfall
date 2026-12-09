@@ -471,6 +471,8 @@ export const en = {
   'instrument.violin.description': 'Bowed strings · HD',
   'instrument.flute.name': 'Flute',
   'instrument.flute.description': 'Breathy wind · HD',
+  'instrument.cat.name': 'Meowsic Cat',
+  'instrument.cat.description': 'Meows on every key · HD',
   'instrument.marimba.name': 'Marimba',
   'instrument.marimba.description': 'Woody mallet',
   'instrument.bells.name': 'Bells',

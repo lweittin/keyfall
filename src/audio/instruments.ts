@@ -31,6 +31,7 @@ export type InstrumentId =
   | 'violin'
   | 'flute'
   | 'guitar'
+  | 'cat'
 
 export interface InstrumentInfo {
   id: InstrumentId
@@ -80,6 +81,12 @@ export const INSTRUMENTS: readonly InstrumentInfo[] = [
     id: 'flute',
     nameKey: 'instrument.flute.name',
     descriptionKey: 'instrument.flute.description',
+    sampled: true,
+  },
+  {
+    id: 'cat',
+    nameKey: 'instrument.cat.name',
+    descriptionKey: 'instrument.cat.description',
     sampled: true,
   },
   {
@@ -206,6 +213,8 @@ async function buildInstrument(id: InstrumentId): Promise<InstrumentRuntime> {
       return await createFlute()
     case 'guitar':
       return await createGuitar()
+    case 'cat':
+      return await createCat()
   }
 }
 
@@ -578,6 +587,52 @@ const SAMPLED_SPECS: Partial<Record<InstrumentId, SampleSpec>> = {
     release: 0.8,
     volumeDb: -5.5,
   },
+}
+
+// Meowsic Cat: preset 0 ("Cat") of Meowsic_Cat_Soundfont.sf2, rendered note by
+// note with FluidSynth every 3 semitones C1–C7, silence-trimmed, mono 192k.
+// Each sample is a one-shot meow (~0.3–1 s), so a short release is enough.
+const CAT_SPEC: SampleSpec = {
+  folder: 'cat',
+  files: [
+    'A1.mp3',
+    'A2.mp3',
+    'A3.mp3',
+    'A4.mp3',
+    'A5.mp3',
+    'A6.mp3',
+    'C1.mp3',
+    'C2.mp3',
+    'C3.mp3',
+    'C4.mp3',
+    'C5.mp3',
+    'C6.mp3',
+    'C7.mp3',
+    'Ds1.mp3',
+    'Ds2.mp3',
+    'Ds3.mp3',
+    'Ds4.mp3',
+    'Ds5.mp3',
+    'Ds6.mp3',
+    'Fs1.mp3',
+    'Fs2.mp3',
+    'Fs3.mp3',
+    'Fs4.mp3',
+    'Fs5.mp3',
+    'Fs6.mp3',
+  ],
+  release: 0.3,
+  volumeDb: -1,
+}
+SAMPLED_SPECS.cat = CAT_SPEC
+
+async function createCat(): Promise<InstrumentRuntime> {
+  try {
+    return await createSampled(CAT_SPEC)
+  } catch (err) {
+    console.warn('Cat samples unavailable, falling back to synth pluck', err)
+    return createPluck()
+  }
 }
 
 async function createViolin(): Promise<InstrumentRuntime> {

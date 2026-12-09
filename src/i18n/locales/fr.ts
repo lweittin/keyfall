@@ -447,6 +447,8 @@ const fr: Messages = {
   'instrument.violin.description': 'Cordes frottées · HD',
   'instrument.flute.name': 'Flûte',
   'instrument.flute.description': 'Souffle aérien · HD',
+  'instrument.cat.name': 'Chat Miaousical',
+  'instrument.cat.description': 'Miaule sur chaque touche · HD',
   'instrument.marimba.name': 'Marimba',
   'instrument.marimba.description': 'Percussion boisée',
   'instrument.bells.name': 'Cloches',

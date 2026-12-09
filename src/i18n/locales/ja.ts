@@ -426,6 +426,8 @@ const ja: Messages = {
   'instrument.violin.description': '弓で奏でる弦楽器 · HD',
   'instrument.flute.name': 'フルート',
   'instrument.flute.description': '息づかいのある木管 · HD',
+  'instrument.cat.name': 'ニャンコ',
+  'instrument.cat.description': 'どの鍵盤でもニャー · HD',
   'instrument.marimba.name': 'マリンバ',
   'instrument.marimba.description': '木の温もりのマレット',
   'instrument.bells.name': 'ベル',

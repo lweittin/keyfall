@@ -416,6 +416,8 @@ const zhCN: Messages = {
   'instrument.violin.description': '弓弦音色 · 高清',
   'instrument.flute.name': '长笛',
   'instrument.flute.description': '带气息感的长笛 · 高清',
+  'instrument.cat.name': '喵喵猫',
+  'instrument.cat.description': '每个键都会喵 · 高清',
   'instrument.marimba.name': '马林巴',
   'instrument.marimba.description': '木质敲击感',
   'instrument.bells.name': '钟琴',
