@@ -1599,8 +1599,9 @@ body.coachmark-open #top-strip.strip--dim {
 .pa-hud__step {
   display: inline-flex;
   gap: 6px;
-  /* Pin the pair to the row's left edge; everything else sits after it. */
-  margin: 0 auto 0 0;
+  /* Pin the pair to the row's left edge; everything else sits after it.
+     The -8px eats the gap after the drag grip, nudging it under the thumb. */
+  margin: 0 auto 0 -8px;
   padding: 0;
   border: 0;
   min-width: 0;
