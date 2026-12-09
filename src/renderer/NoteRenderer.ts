@@ -11,7 +11,7 @@ import {
 import { createNoteMaterial } from './createNoteMaterial'
 import type { NoteMaterial, NoteMaterialId } from './NoteMaterial'
 import { NoteLabelLayer } from './noteLabels'
-import { getTrackColor, type Theme } from './theme'
+import { slotColors, type Theme } from './theme'
 import { type Viewport, visibleNoteRange } from './viewport'
 
 // One Graphics object per track — same-color draws are batched together.
@@ -22,16 +22,7 @@ import { type Viewport, visibleNoteRange } from './viewport'
 
 const PRACTICE_INACTIVE_ALPHA_SCALE = 0.24
 
-// Black-key notes: the track colour at this brightness — clearly darker, same
-// hue. (68% proved too subtle on a phone.) The Custom theme picks its own.
-export const SHARP_SHADE = 0.45
-
-export function sharpShade(color: number): number {
-  const r = Math.round(((color >> 16) & 0xff) * SHARP_SHADE)
-  const g = Math.round(((color >> 8) & 0xff) * SHARP_SHADE)
-  const b = Math.round((color & 0xff) * SHARP_SHADE)
-  return (r << 16) | (g << 8) | b
-}
+export { SHARP_SHADE, sharpShade } from './theme'
 
 export class NoteRenderer {
   readonly container: Container
@@ -170,11 +161,7 @@ export class NoteRenderer {
 
       if (!visibleTrackIds.has(track.id)) continue
 
-      const trackColor = getTrackColor(track, this.theme)
-      const sharps = this.theme.sharpColors
-      const sharpColor = sharps
-        ? (sharps[track.colorIndex % sharps.length] ?? sharpShade(trackColor))
-        : sharpShade(trackColor)
+      const { natural: trackColor, sharp: sharpColor } = slotColors(this.theme, track.colorIndex)
       const practiceInactive =
         practiceFocusTrackIds !== null && !practiceFocusTrackIds.has(track.id)
 

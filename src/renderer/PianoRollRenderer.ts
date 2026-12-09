@@ -1,6 +1,6 @@
 import { Application, Graphics, Sprite, type Ticker } from 'pixi.js'
 import type { MasterClock } from '../core/clock/MasterClock'
-import type { MidiFile } from '../core/midi/types'
+import { isBlackKey, type MidiFile } from '../core/midi/types'
 import type { LiveNoteStore } from '../midi/LiveNoteStore'
 import { BeatGrid } from './BeatGrid'
 import { type EmitCadence, scheduleEmissions } from './emitSchedule'
@@ -12,7 +12,7 @@ import { makeMaterialAtmosphere } from './materialAtmosphere'
 import { NoteRenderer } from './NoteRenderer'
 import { type ParticleStyle, ParticleSystem } from './ParticleSystem'
 import { layersAnimating, type RenderContext, type RenderLayer } from './RenderLayer'
-import { darkTheme, getTrackColor, liveNoteColor, type Theme } from './theme'
+import { darkTheme, livePitchColor, slotColors, type Theme } from './theme'
 import { Viewport, visibleNoteRange } from './viewport'
 
 // Must match the `--keyboard-h` value in main.css :root and the reset value
@@ -551,7 +551,8 @@ export class PianoRollRenderer {
           this.practiceFocusTrackIds !== null && !this.practiceFocusTrackIds.has(track.id)
         // Always compute the track color — we now use it for the keyboard
         // overlay too, not just particle bursts.
-        const trackColor = getTrackColor(track, this.theme)
+        // Sharps use the track's sharp shade so the lit key matches its note.
+        const { natural, sharp } = slotColors(this.theme, track.colorIndex)
         const keyBase = ti * 128
 
         const [alo, ahi] = visibleNoteRange(track.notes, currentTime, currentTime)
@@ -561,6 +562,7 @@ export class PianoRollRenderer {
           if (!this.viewport.hasKey(note.pitch)) continue
 
           const key = keyBase + note.pitch
+          const trackColor = isBlackKey(note.pitch) ? sharp : natural
           const awaitingPracticePress = this.practiceHintPending?.has(note.pitch) ?? false
           if (!practiceInactive && !awaitingPracticePress) {
             curr.add(key)
@@ -618,10 +620,10 @@ export class PianoRollRenderer {
 
       const held = this.liveNoteStore.heldNotes
       const loopHeld = this.loopNoteStore?.heldNotes
-      const liveColor = liveNoteColor(this.theme)
       const nowLineY = this.viewport.nowLineY
 
       for (const [pitch] of held) {
+        const liveColor = livePitchColor(this.theme, pitch)
         activeColors.set(pitch, liveColor)
         if (!emitParticles) continue
 
@@ -643,7 +645,7 @@ export class PianoRollRenderer {
       // unless a live note is also active on the same pitch (already set).
       if (loopHeld) {
         for (const [pitch] of loopHeld) {
-          if (!activeColors.has(pitch)) activeColors.set(pitch, liveColor)
+          if (!activeColors.has(pitch)) activeColors.set(pitch, livePitchColor(this.theme, pitch))
         }
       }
 
@@ -723,7 +725,7 @@ export class PianoRollRenderer {
   burstParticleAt(pitch: number): void {
     const w = this.viewport.pitchWidth(pitch)
     const cx = this.viewport.pitchToX(pitch) + w / 2
-    const color = liveNoteColor(this.theme)
+    const color = livePitchColor(this.theme, pitch)
     this.particles.burst(cx, this.viewport.nowLineY, color, w)
     // Particles animate over the next ~1 s — make sure the loop is running.
     this.wake()

@@ -1,9 +1,10 @@
 import { Container, Graphics } from 'pixi.js'
 import { GlowFilter } from 'pixi-filters'
+import { isBlackKey } from '../core/midi/types'
 import type { LiveNote, LiveNoteStore } from '../midi/LiveNoteStore'
 import { createNoteMaterial } from './createNoteMaterial'
 import type { NoteMaterial, NoteMaterialId } from './NoteMaterial'
-import { liveNoteColor, type Theme } from './theme'
+import { liveNoteColor, livePitchColor, type Theme } from './theme'
 import type { Viewport } from './viewport'
 
 // Renders live MIDI note trails. Held notes grow upward from the strike line;
@@ -130,6 +131,8 @@ export class LiveNoteRenderer {
     alphaScale: number,
   ): void {
     if (!viewport.hasKey(note.pitch)) return
+    // A sharp you play falls in the sharp shade, like the key it lights.
+    if (isBlackKey(note.pitch)) color = livePitchColor(this.theme, note.pitch)
     const x = viewport.pitchToX(note.pitch)
     const w = Math.max(viewport.pitchWidth(note.pitch) - 1, 2)
     const endTime = note.endTime ?? currentTime

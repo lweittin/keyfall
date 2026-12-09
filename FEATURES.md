@@ -57,3 +57,6 @@ Other
 
 
 > ✅ DONE — Custom theme: every track gets its own colour (track 1 = your pick, the rest step round the colour wheel; sharps darken the same way). App renamed Keyfall wherever it shows.
+
+
+> ✅ DONE — Bug: a sharp lit its key in the track colour, not the darker shade of the note that hit it. Keys, particles and your own played notes now use the same colour as the falling note.

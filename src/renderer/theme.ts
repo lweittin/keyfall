@@ -1,5 +1,5 @@
 import { hsvToRgb, rgbToHsv } from '../core/color'
-import { type MidiTrack, TRACK_COLOR_SLOTS } from '../core/midi/types'
+import { isBlackKey, type MidiTrack, TRACK_COLOR_SLOTS } from '../core/midi/types'
 import { availableVisuals, FOR_LATER_THEME_IDS } from './forLater/visuals'
 import type { NoteMaterialId } from './NoteMaterial'
 import type { ParticleStyle } from './particleStyles'
@@ -63,6 +63,42 @@ export function liveNoteColor(theme: Theme): number {
 
 export function getTrackColor(track: MidiTrack, theme: Theme): number {
   return theme.trackColors[track.colorIndex % theme.trackColors.length]!
+}
+
+// Black-key notes: the track colour at this brightness — clearly darker, same
+// hue. (68% proved too subtle on a phone.) The Custom theme picks its own.
+export const SHARP_SHADE = 0.45
+
+export function sharpShade(color: number): number {
+  const r = Math.round(((color >> 16) & 0xff) * SHARP_SHADE)
+  const g = Math.round(((color >> 8) & 0xff) * SHARP_SHADE)
+  const b = Math.round((color & 0xff) * SHARP_SHADE)
+  return (r << 16) | (g << 8) | b
+}
+
+/** Natural- and sharp-note colours for a track palette slot. */
+export function slotColors(theme: Theme, colorIndex: number): { natural: number; sharp: number } {
+  const n = theme.trackColors.length
+  const natural = n > 0 ? theme.trackColors[colorIndex % n]! : theme.nowLine
+  const sharps = theme.sharpColors
+  const sharp = sharps?.length
+    ? (sharps[colorIndex % sharps.length] ?? sharpShade(natural))
+    : sharpShade(natural)
+  return { natural, sharp }
+}
+
+/**
+ * The one colour for a note: falling bar, pressed key and particles all use
+ * this, so a sharp's key lights in the same shade as the note that hit it.
+ */
+export function pitchColor(theme: Theme, colorIndex: number, pitch: number): number {
+  const { natural, sharp } = slotColors(theme, colorIndex)
+  return isBlackKey(pitch) ? sharp : natural
+}
+
+/** pitchColor for the player's own notes (palette slot 0). */
+export function livePitchColor(theme: Theme, pitch: number): number {
+  return pitchColor(theme, 0, pitch)
 }
 
 export const darkTheme: Theme = {

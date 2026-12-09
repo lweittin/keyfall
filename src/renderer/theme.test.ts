@@ -10,6 +10,9 @@ import {
   getTrackColor,
   liveNoteColor,
   parseCustomColors,
+  pitchColor,
+  sharpShade,
+  slotColors,
   THEMES,
   type Theme,
   type ThemeId,
@@ -148,5 +151,23 @@ describe('custom track palette', () => {
   it('keeps grey sharps grey on every track', () => {
     const { sharps } = customTrackColors({ notes: 0xff0000, sharps: 0x404040, letters: 0 })
     expect(new Set(sharps)).toEqual(new Set([0x404040]))
+  })
+})
+
+describe('pitchColor', () => {
+  it('gives sharps the sharp shade and naturals the track colour, per slot', () => {
+    const theme = THEMES[0]!
+    const { natural, sharp } = slotColors(theme, 2)
+    expect(natural).toBe(theme.trackColors[2])
+    expect(sharp).toBe(sharpShade(natural))
+    expect(pitchColor(theme, 2, 60)).toBe(natural) // C
+    expect(pitchColor(theme, 2, 61)).toBe(sharp) // C♯
+  })
+
+  it("uses the Custom theme's own sharp for each track", () => {
+    applyCustomColors({ notes: 0xff0000, sharps: 0x730000, letters: 0xffffff })
+    expect(pitchColor(customTheme, 1, 61)).toBe(customTheme.sharpColors![1])
+    expect(pitchColor(customTheme, 1, 60)).toBe(customTheme.trackColors[1])
+    applyCustomColors(DEFAULT_CUSTOM_COLORS)
   })
 })
