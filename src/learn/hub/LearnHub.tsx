@@ -3,7 +3,6 @@ import type { ExerciseCategory, ExerciseDescriptor } from '../core/Exercise'
 import type { LearnState } from '../core/LearnState'
 import type { LearnProgressStore } from '../core/progress'
 import { createMountHandle } from '../ui/mountComponent'
-import { StreakRowView } from '../ui/StreakRow'
 import { CATALOG } from './catalog'
 
 // Looked up by ExerciseDescriptor.category. Returns the localised label —
@@ -117,11 +116,6 @@ function LearnHubView(props: LearnHubOptions) {
   return (
     <div class="learn-hub">
       <div class="learn-hub__glow" aria-hidden="true" />
-      <header class="learn-hub__topbar">
-        <div class="learn-hub__streak">
-          <StreakRowView progress={props.progress} />
-        </div>
-      </header>
       <div class="learn-hub__scroll">
         <div class="learn-hub__inner">
           <div class="learn-hub__hero">

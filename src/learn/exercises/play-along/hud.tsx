@@ -6,23 +6,6 @@ import { FloatingHud } from '../../../ui/FloatingHud'
 import { createMountHandle } from '../../ui/mountComponent'
 import { cycleSpeedPreset, type PlayAlongEngine } from './engine'
 
-// Streak ≥ this is "hot" — saturated chip background. Below is "warm"
-// (visible but quieter). At 0 the chip stays but goes cold.
-const STREAK_HOT_THRESHOLD = 5
-
-// Bounded so a long session cannot widen the score without limit. Nobody reads
-// a streak of 143 as anything but "a lot".
-export function cap(n: number): string {
-  return n > 99 ? '99+' : String(n)
-}
-
-// Hits / (hits + errors), as a whole percent. 100 when nothing attempted yet.
-export function playAlongAccuracy(engine: PlayAlongEngine): number {
-  const hits = engine.state.perfect + engine.state.good
-  const attempts = hits + engine.state.errors
-  return attempts === 0 ? 100 : Math.round((100 * hits) / attempts)
-}
-
 function fmtTime(t: number): string {
   const s = Math.max(0, Math.floor(t))
   const m = Math.floor(s / 60)
@@ -47,76 +30,6 @@ export interface PlayAlongHudOptions {
   engine: PlayAlongEngine
   onToggleLoop: () => void
   onSkipNote?: () => void
-}
-
-// Always-visible score panel.
-function LiveStats(props: { engine: PlayAlongEngine }) {
-  const { engine } = props
-  const accuracyPct = createMemo(() => playAlongAccuracy(engine))
-  const streakHot = () => engine.state.streak >= STREAK_HOT_THRESHOLD
-  const streakWarm = () => engine.state.streak >= 1 && engine.state.streak < STREAK_HOT_THRESHOLD
-  return (
-    <div class="pa-hud__stats" id="pa-stats" role="status" aria-label={t('learn.pa.score')}>
-      {/* Always rendered, dimmed at zero: hiding it made the chip pop in and out
-          on every mistake, and a reserved blank slot just left a hole. */}
-      <span
-        class="pa-hud__stat pa-hud__stat--streak"
-        classList={{
-          'is-cold': engine.state.streak === 0,
-          'pa-hud__stat--streak-warm': streakWarm(),
-          'pa-hud__stat--streak-hot': streakHot(),
-        }}
-        data-tip={t('learn.pa.streak.tip')}
-      >
-        <span class="pa-hud__stat-glyph" aria-hidden="true">
-          🔥
-        </span>
-        <span class="pa-hud__stat-num">{cap(engine.state.streak)}</span>
-      </span>
-      <span class="pa-hud__stat pa-hud__stat--accuracy" data-tip={t('learn.pa.accuracy.tip')}>
-        <span class="pa-hud__stat-num">{accuracyPct()}</span>
-        <span class="pa-hud__stat-unit">%</span>
-      </span>
-      <LiveBreakdown engine={engine} />
-    </div>
-  )
-}
-
-// One chip, three sections — a single reading of how a pass broke down.
-function LiveBreakdown(props: { engine: PlayAlongEngine }) {
-  const { engine } = props
-  // Hidden until something lands, the same rule the streak chip follows. At the
-  // start of a session three zeros are pure noise.
-  return (
-    <Show when={engine.state.perfect + engine.state.good + engine.state.errors > 0}>
-      <span class="pa-hud__stats-breakdown" aria-hidden="true">
-        <span
-          class="pa-hud__stat pa-hud__stat--perfect"
-          classList={{ 'is-zero': engine.state.perfect === 0 }}
-          data-tip={t('learn.pa.perfect.tip')}
-        >
-          <span class="pa-hud__stat-glyph">✓</span>
-          <span class="pa-hud__stat-num">{cap(engine.state.perfect)}</span>
-        </span>
-        <span
-          class="pa-hud__stat pa-hud__stat--good"
-          classList={{ 'is-zero': engine.state.good === 0 }}
-          data-tip={t('learn.pa.good.tip')}
-        >
-          <span class="pa-hud__stat-glyph">◌</span>
-          <span class="pa-hud__stat-num">{cap(engine.state.good)}</span>
-        </span>
-        <span
-          class="pa-hud__stat pa-hud__stat--error"
-          classList={{ 'is-zero': engine.state.errors === 0 }}
-          data-tip={t('learn.pa.error.tip')}
-        >
-          <span class="pa-hud__stat-glyph">×</span>
-          <span class="pa-hud__stat-num">{cap(engine.state.errors)}</span>
-        </span>
-      </span>
-    </Show>
-  )
 }
 
 function PlayAlongHudView(props: PlayAlongHudOptions) {
@@ -260,18 +173,6 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
             }}
             innerHTML={RESTART_GLYPH}
           />
-          <Show when={engine.state.streak > 0}>
-            <span
-              class="pa-hud__mini-streak"
-              classList={{
-                'pa-hud__mini-streak--hot': engine.state.streak >= STREAK_HOT_THRESHOLD,
-              }}
-            >
-              <span aria-hidden="true">🔥</span>
-              {engine.state.streak}
-            </span>
-          </Show>
-          <span class="pa-hud__mini-acc">{playAlongAccuracy(engine)}%</span>
         </span>
       }
       wakeRef={(fn) => {
@@ -365,8 +266,6 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
             <span class="pa-hud__time pa-hud__time--muted">{fmtTime(engine.state.duration)}</span>
           </div>
         </div>
-
-        <LiveStats engine={engine} />
 
         <div class="pa-hud__options">
           {/* Same idea as the play-mode HUD chip: one control that cycles the

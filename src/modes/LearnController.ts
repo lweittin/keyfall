@@ -8,10 +8,8 @@ import { ExerciseRunner } from '../learn/core/ExerciseRunner'
 import { createLearnState, type LearnState, type LearnStatus } from '../learn/core/LearnState'
 import { createLearnProgressStore, type LearnProgressStore } from '../learn/core/progress'
 import { playAlongDescriptor } from '../learn/exercises/play-along'
-import { findExercise } from '../learn/hub/catalog'
 import { createLearnHub, type LearnHubOptions } from '../learn/hub/LearnHub'
 import { LearnOverlay } from '../learn/overlays/LearnOverlay'
-import { createSessionSummary } from '../learn/ui/SessionSummary'
 import { createEventSignal } from '../store/eventSignal'
 import { watch } from '../store/watch'
 import {
@@ -326,43 +324,9 @@ export class LearnController {
   // returning with no active runner is a harmless no-op.
   closeActiveExercise(reason: 'completed' | 'abandoned' = 'abandoned'): void {
     if (!this.runner?.isActive) return
-    const lastDescriptor = this.runner.activeId
-    const lastMidi = this.learnState.state.loadedMidi
-    const xpBefore = this.progress.xp
-    const streakBefore = this.progress.streakDays
-    const result = this.runner.close(reason)
+    this.runner.close(reason)
     this.showHubView()
     this.clearLoadedLearnMidi()
-    if (result && lastDescriptor) {
-      // Compute post-close deltas so the summary reads "+X XP, streak +1"
-      // regardless of which internals changed.
-      const summary = createSessionSummary({
-        onAgain: () => {
-          if (lastMidi && lastDescriptor === playAlongDescriptor.id) {
-            void this.consumeMidi(lastMidi)
-          } else {
-            this.relaunchById(lastDescriptor)
-          }
-        },
-        onNext: () => {
-          // No next recommendation yet — just dismiss (auto-fade also dismisses).
-        },
-      })
-      const host = this.hubHost
-      if (host) {
-        summary.show(host, result, {
-          streakExtended: this.progress.streakDays > streakBefore,
-          xpGained: Math.max(0, this.progress.xp - xpBefore),
-        })
-      }
-    }
-  }
-
-  private relaunchById(id: string): void {
-    // Thin helper so the summary's "Again" button can re-enter the last
-    // exercise without reaching into the catalog from UI code.
-    const d = findExercise(id)
-    if (d) void this.launchExercise(d)
   }
 
   // ── Internal ────────────────────────────────────────────────────────────

@@ -18,7 +18,7 @@ Learning Tab
 
 > ✅ DONE — wait mode is not working as intended. Pressing the button only occasionally working as intended and allows the piano roll to progress without stopping it. This should work every time the button is pressed. Pressing it a second time should resume the process of stopping at each individual note.
 
->Remove the record/score system. Without a midi keyboard it’s a waste of real estate.
+> ✅ DONE — Remove the record/score system. Without a midi keyboard it’s a waste of real estate.
 
 >reposition the next note button aligned far left of the menu to better align with thumb positioning.
 
