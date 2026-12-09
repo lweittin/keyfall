@@ -23,6 +23,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Reuse Gradle downloads between runs: re-fetching every dependency
+          # from Maven Central each push got the runner rate-limited (HTTP 429).
+          cache: gradle
 
       - run: npm ci
       - run: npm run build
