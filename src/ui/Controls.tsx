@@ -152,7 +152,7 @@ export class Controls {
     // Session-only: the HUD always starts open on load (not persisted).
     const [hudClosed, setHudClosed] = createSignal(false)
     const [octave, setOctave] = createSignal(4)
-    const [volume, setVolumeSig] = createSignal(store.state.volume ?? 0.8)
+    const [volume, setVolumeSig] = createSignal(store.state.volume ?? 1)
     const [speed, setSpeedSig] = createSignal(store.state.speed ?? 1)
     const [zoom, setZoomSig] = createSignal(ZOOM_DEFAULT)
 
@@ -410,6 +410,12 @@ export class Controls {
           setHasFile(midi !== null)
           this.refreshUi()
         },
+      ),
+      // Settings changes the volume too, and boot loads the saved level after
+      // this HUD is built — mirror the store so the mute icon stays honest.
+      watch(
+        () => store.state.volume,
+        (v) => this.setVolume(v),
       ),
       watch(
         () => store.state.duration,

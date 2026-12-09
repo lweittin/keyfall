@@ -7208,6 +7208,28 @@ body.canvas-hidden #kbd-resizer {
   }
 }
 
+.customize-volume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.customize-volume-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.customize-volume-control .mini-slider {
+  width: 110px;
+}
+.customize-volume-val {
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
+}
 .customize-transpose {
   display: flex;
   align-items: center;

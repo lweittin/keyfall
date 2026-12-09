@@ -84,6 +84,8 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'customize.noteLabels.sub': 'Podpisuje spadające nuty · graj razem',
   'customize.transpose': 'Transpozycja',
   'customize.transpose.sub': 'Przesuń wysokość utworu o półtony · tryb Gry',
+  'customize.volume': 'Głośność',
+  'customize.volume.sub': 'Głośność ogólna · przyciski telefonu też działają',
   'customize.language': 'Język',
   'feedback.menu': 'Opinie i propozycje funkcji',
   'feedback.postSession': 'Chcesz, żeby działało inaczej? Napisz nam',

@@ -75,6 +75,8 @@ const zhCN: Messages = {
   'customize.noteLabels.sub': '在下落的音符上标注音名 · 跟着弹奏',
   'customize.transpose': '移调',
   'customize.transpose.sub': '以半音为单位调整歌曲音高 · 播放模式',
+  'customize.volume': '音量',
+  'customize.volume.sub': '总音量 · 也可用手机按键调节',
   'customize.language': '语言',
   'feedback.menu': '反馈与功能建议',
   'feedback.postSession': '希望这里不一样？告诉我们',

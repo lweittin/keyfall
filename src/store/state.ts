@@ -49,7 +49,7 @@ export function createAppStore() {
     loadedMidi: null,
     currentTime: 0,
     duration: 0,
-    volume: 0.8,
+    volume: 1,
     speed: 1,
     transpose: 0,
   })

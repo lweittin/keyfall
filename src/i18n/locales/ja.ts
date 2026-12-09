@@ -76,6 +76,8 @@ const ja: Messages = {
   'customize.noteLabels.sub': '落ちてくるノートに音名を表示 · 合わせて演奏',
   'customize.transpose': '移調',
   'customize.transpose.sub': '曲の音程を半音単位でずらす · 再生モード',
+  'customize.volume': '音量',
+  'customize.volume.sub': '全体の音量 · 本体のボタンでも調整できます',
   'customize.language': '言語',
   'feedback.menu': 'フィードバックと機能リクエスト',
   'feedback.postSession': 'もっとこうしたい？ご意見をお寄せください',

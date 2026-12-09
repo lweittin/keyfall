@@ -26,6 +26,8 @@ export interface CustomizeMenuCallbacks {
   transpose: () => number
   canTranspose: () => boolean
   onTranspose: (semitones: number) => void
+  volume: () => number
+  onVolume: (v: number) => void
 }
 
 interface TriggerProps {
@@ -79,6 +81,8 @@ interface MenuProps {
   transpose: () => number
   canTranspose: () => boolean
   onTranspose: (semitones: number) => void
+  volume: () => number
+  onVolume: (v: number) => void
   onClose: () => void
   registerEl: (el: HTMLElement) => void
 }
@@ -214,6 +218,28 @@ function MenuView(props: MenuProps) {
               )}
             </For>
           </div>
+        </div>
+
+        {/* Master volume for Play and Learn. Saved; the HUD keeps a mute. */}
+        <div class="customize-section customize-volume">
+          <span class="customize-toggle-body">
+            <span class="customize-toggle-name">{t('customize.volume')}</span>
+            <span class="customize-toggle-sub">{t('customize.volume.sub')}</span>
+          </span>
+          <span class="customize-volume-control">
+            <input
+              type="range"
+              class="mini-slider"
+              min="0"
+              max="1"
+              step="0.05"
+              value={props.volume()}
+              style={{ '--pct': `${props.volume() * 100}%` }}
+              aria-label={t('customize.volume')}
+              onInput={(e) => props.onVolume(parseFloat(e.currentTarget.value))}
+            />
+            <span class="customize-volume-val">{Math.round(props.volume() * 100)}%</span>
+          </span>
         </div>
 
         {/* Per-song pitch shift, Play mode only. The value resets it to 0. */}
@@ -462,6 +488,8 @@ export class CustomizeMenu {
           transpose={() => callbacks.transpose()}
           canTranspose={() => callbacks.canTranspose()}
           onTranspose={(n) => callbacks.onTranspose(n)}
+          volume={() => callbacks.volume()}
+          onVolume={(v) => callbacks.onVolume(v)}
           onClose={() => this.close(true)}
           registerEl={(el) => {
             this.menu = el

@@ -82,6 +82,8 @@ const fr: Messages = {
   'customize.noteLabels.sub': 'Étiquette les notes qui tombent · jouer en même temps',
   'customize.transpose': 'Transposer',
   'customize.transpose.sub': 'Décale la hauteur du morceau en demi-tons · mode Lecture',
+  'customize.volume': 'Volume',
+  'customize.volume.sub': 'Volume général · les boutons du téléphone marchent aussi',
   'customize.language': 'Langue',
   'feedback.menu': 'Avis & suggestions',
   'feedback.postSession': 'Une idée pour l’améliorer ? Dites-le-nous',

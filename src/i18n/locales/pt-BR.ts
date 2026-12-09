@@ -79,6 +79,8 @@ const ptBR: Messages = {
   'customize.noteLabels.sub': 'Rotula as notas que caem · toque junto',
   'customize.transpose': 'Transpor',
   'customize.transpose.sub': 'Muda o tom da música em semitons · modo Tocar',
+  'customize.volume': 'Volume',
+  'customize.volume.sub': 'Volume geral · os botões do celular também funcionam',
   'customize.language': 'Idioma',
   'feedback.menu': 'Feedback e sugestões',
   'feedback.postSession': 'Quer que funcione diferente? Conte pra gente',

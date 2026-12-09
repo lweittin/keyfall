@@ -476,6 +476,13 @@ export class App {
         canTranspose: () =>
           this.store.state.mode === 'play' && this.store.state.loadedMidi !== null,
         onTranspose: (semitones) => this.applyTranspose(semitones),
+        // Saved master volume. The HUD's mute writes 0 to the store without
+        // saving, so a muted session never reopens silent.
+        volume: () => this.store.state.volume,
+        onVolume: (v) => {
+          this.store.setState('volume', v)
+          volumeStore.save(Math.round(v * 100))
+        },
         // Locale change is rare, and almost every part of the UI was built
         // with the previous locale baked in via template literals. Reload
         // is the simplest correct path: persistence happens in setLocale,
@@ -541,6 +548,8 @@ export class App {
         this.maybeUpdateChordOverlay(t)
       }),
     )
+    this.store.setState('volume', volumeStore.load() / 100)
+    this.synth.setVolume(this.store.state.volume)
     this.unsubs.push(
       watch(
         () => this.store.state.status,
@@ -1526,6 +1535,9 @@ const particleStore = idPersisted<ParticleStyle>(
   { key: 'midee.particleIndex', ids: ALL_PARTICLE_STYLES.map((s) => s.id) },
 )
 const metronomeBpmStore = numberPersisted('midee.metronomeBpm', 120, 40, 240)
+// Master volume in percent (Settings). Defaults to full: the phone's own
+// buttons do the rest.
+const volumeStore = numberPersisted('midee.volumePct', 100, 0, 100)
 // Chord readout defaults *on*: it's the headline live-mode cue. The
 // boolean store treats "no preference" as the fallback (true), and only
 // an explicit "false" turns it off.

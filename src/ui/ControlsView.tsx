@@ -487,21 +487,6 @@ export function HudView(props: HudProps) {
               onClick={() => props.onVolume(props.volume() === 0 ? restoreVolume() : 0)}
               innerHTML={props.volume() === 0 ? icons.volumeMuted() : icons.volume()}
             />
-            <input
-              type="range"
-              id="hud-volume"
-              class="mini-slider"
-              min="0"
-              max="1"
-              step="0.02"
-              value={props.volume()}
-              /* The tooltip CSS matches :active as well as :hover, so this stays
-                 up during the drag and reads out live. */
-              data-tip={`${t('hud.volume')} · ${Math.round(props.volume() * 100)}%`}
-              style={{ '--pct': `${props.volume() * 100}%` }}
-              aria-label={t('hud.aria.volume')}
-              onInput={(e) => props.onVolume(parseFloat(e.currentTarget.value))}
-            />
           </div>
 
           <div class="hud-divider hud-group--live" />

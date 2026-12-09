@@ -32,10 +32,12 @@ Play mode
 
 > ✅ DONE (two tiers: transport + progress | speed, note height, volume) — The controls in the play menu are very squished, maybe use the same formatting as Learning mode to keep the UI clean, break it up into two tiers with the track bar  and play button on top, sliders for playback speed, note height, mute button on the bottom.
 
-> Remove volume slider from controls, possibly set a global volume in the setting menu defaulted to 100%, volume can be controlled with the phone itself.
+> ✅ DONE — Remove volume slider from controls, possibly set a global volume in the setting menu defaulted to 100%, volume can be controlled with the phone itself.
 
 Other
 
 >make the letters on the notes slightly larger so they’re readable at a distance, possible size setting in the settings menu
 
 >color sharps a slightly darker shade so they’re easier to distinguish while they’re falling. 
+
+>there is a bug with the control menu in both play and learn mode preventing them from being smoothly moved when the grip is touched, it lags and it's very difficult to put the controls where you desire them.

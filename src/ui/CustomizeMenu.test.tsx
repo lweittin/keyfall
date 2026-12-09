@@ -43,6 +43,8 @@ describe('Appearance panel lifecycle', () => {
       transpose: () => 0,
       canTranspose: () => false,
       onTranspose: vi.fn(),
+      volume: () => 1,
+      onVolume: vi.fn(),
       onSelectLocale: vi.fn(),
     })
   })
@@ -146,6 +148,8 @@ describe('Settings transpose row', () => {
       transpose: () => opts.value,
       canTranspose: () => opts.can,
       onTranspose,
+      volume: () => 1,
+      onVolume: vi.fn(),
     })
     const btn = (label: string) =>
       panelHost.querySelector<HTMLButtonElement>(`.customize-transpose [aria-label="${label}"]`)!
@@ -166,6 +170,35 @@ describe('Settings transpose row', () => {
     btn('Transpose down one semitone').click()
     btn('Reset transpose to zero').click()
     expect(onTranspose.mock.calls).toEqual([[3], [1], [0]])
+    menu.dispose()
+  })
+
+  it('shows the volume as a percent and reports slider moves', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false })),
+    )
+    const panelHost = document.createElement('div')
+    const triggerHost = document.createElement('div')
+    document.body.append(triggerHost, panelHost)
+    const onVolume = vi.fn()
+    const menu = new CustomizeMenu(triggerHost, panelHost, THEMES, PARTICLE_STYLES, {
+      onSelectTheme: vi.fn(),
+      onSelectParticle: vi.fn(),
+      onToggleChord: vi.fn(),
+      onToggleNoteLabels: vi.fn(),
+      onSelectLocale: vi.fn(),
+      transpose: () => 0,
+      canTranspose: () => false,
+      onTranspose: vi.fn(),
+      volume: () => 1,
+      onVolume,
+    })
+    expect(panelHost.querySelector('.customize-volume-val')!.textContent).toBe('100%')
+    const slider = panelHost.querySelector<HTMLInputElement>('.customize-volume input')!
+    slider.value = '0.45'
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(onVolume).toHaveBeenCalledWith(0.45)
     menu.dispose()
   })
 
