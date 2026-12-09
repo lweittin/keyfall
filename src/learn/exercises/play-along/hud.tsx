@@ -82,63 +82,29 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
   // getter isn't tracked, so the button's on/off look never updated.
   const isWaitOn = () => engine.practice.status.value.enabled
 
+  const loopLabel = (): string =>
+    engine.state.loopRegion
+      ? t('learn.pa.loopActiveLabel')
+      : engine.state.loopPendingStart !== null
+        ? t('learn.pa.loopMarkBLabel')
+        : t('learn.pa.loopLabel')
+  const loopTip = (): string =>
+    engine.state.loopRegion
+      ? t('learn.pa.loopOffTip')
+      : engine.state.loopPendingStart !== null
+        ? t('learn.pa.loopMarkBTip')
+        : t('learn.pa.loopMarkATip')
+
   const loopBandStyle = createMemo<Record<string, string>>(() => {
     const dur = engine.state.duration
     const region = engine.state.loopRegion
-    if (dur <= 0 || !region) return {}
-    return {
-      '--loop-a-pct': `${((region.start / dur) * 100).toFixed(2)}%`,
-      '--loop-b-pct': `${((region.end / dur) * 100).toFixed(2)}%`,
-    }
+    const pendingA = engine.state.loopPendingStart
+    if (dur <= 0) return {}
+    const pct = (t: number): string => `${((t / dur) * 100).toFixed(2)}%`
+    if (region) return { '--loop-a-pct': pct(region.start), '--loop-b-pct': pct(region.end) }
+    if (pendingA !== null) return { '--loop-a-pct': pct(pendingA) }
+    return {}
   })
-
-  // Set while a drag is live so an unmount mid-gesture can tear it down.
-  let endDrag: (() => void) | null = null
-  onCleanup(() => endDrag?.())
-
-  // Drag a bracket handle. Pointer capture on the handle means the gesture
-  // survives leaving the 4px track, and stopping propagation keeps the range
-  // input underneath from treating the same press as a seek.
-  function startEdgeDrag(edge: 'start' | 'end', e: PointerEvent): void {
-    e.preventDefault()
-    e.stopPropagation()
-    const handle = e.currentTarget as HTMLElement
-    handle.setPointerCapture?.(e.pointerId)
-    engine.beginLoopEdit()
-
-    const move = (ev: PointerEvent): void => {
-      const rect = wrapEl.getBoundingClientRect()
-      if (rect.width <= 0) return
-      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width))
-      const next = engine.setLoopEdge(edge, ratio * engine.state.duration)
-      // Follow the edge with the playhead so the roll shows the music you are
-      // trimming to. Without this the screen never changes and you are placing
-      // an edge blind.
-      if (next) engine.seek(edge === 'start' ? next.start : next.end)
-    }
-    const up = (ev: PointerEvent): void => {
-      // Teardown FIRST. releasePointerCapture throws when the pointer is no
-      // longer active — which is exactly what `pointercancel` means — and a
-      // throw here would strand the pointermove listener on window and leave
-      // editingLoop true, silently killing loop wrapping for the session.
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-      endDrag = null
-      try {
-        handle.releasePointerCapture?.(ev.pointerId)
-      } catch {
-        // Pointer already gone; capture released itself.
-      }
-      // Re-arms wrapping and pulls the playhead back inside the region — the
-      // end handle deliberately parks it ON the boundary while dragging.
-      engine.endLoopEdit()
-    }
-    endDrag = () => up(e)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-  }
 
   return (
     <FloatingHud
@@ -210,28 +176,25 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
               ref={wrapEl}
               classList={{
                 'pa-hud__scrubber-wrap--loop': engine.state.loopRegion !== null,
+                'pa-hud__scrubber-wrap--marking':
+                  engine.state.loopRegion === null && engine.state.loopPendingStart !== null,
               }}
               style={loopBandStyle()}
             >
-              {/* Loop overlay. Everything outside the region is shaded down so
-                  the looped span is the only lit part of the bar, and the two
-                  brackets are draggable — trimming, rather than catching two
-                  moments as the music runs. */}
+              {/* Loop markers, display only (set with the Loop button): a green A
+                  at the start and a red B at the end, on a rail under the bar.
+                  Outside the loop the bar is shaded down. */}
+              <Show
+                when={engine.state.loopRegion !== null || engine.state.loopPendingStart !== null}
+              >
+                <span class="pa-hud__loop-mark pa-hud__loop-mark--a" aria-hidden="true">
+                  A
+                </span>
+              </Show>
               <Show when={engine.state.loopRegion !== null}>
-                <button
-                  type="button"
-                  class="pa-hud__loop-handle pa-hud__loop-handle--start"
-                  id="pa-loop-start"
-                  aria-label={t('learn.pa.loopStartAria')}
-                  onPointerDown={(e) => startEdgeDrag('start', e)}
-                />
-                <button
-                  type="button"
-                  class="pa-hud__loop-handle pa-hud__loop-handle--end"
-                  id="pa-loop-end"
-                  aria-label={t('learn.pa.loopEndAria')}
-                  onPointerDown={(e) => startEdgeDrag('end', e)}
-                />
+                <span class="pa-hud__loop-mark pa-hud__loop-mark--b" aria-hidden="true">
+                  B
+                </span>
               </Show>
               <input
                 class="pa-hud__scrubber"
@@ -346,40 +309,32 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
 
           <div
             class="pa-hud__loop"
-            classList={{ 'pa-hud__loop--on': engine.state.loopRegion !== null }}
+            classList={{
+              'pa-hud__loop--on': engine.state.loopRegion !== null,
+              'pa-hud__loop--marking': engine.state.loopPendingStart !== null,
+            }}
           >
-            {/* Off: creates a loop. On: restarts it; the attached x clears.
-                Restarting happens every pass, clearing once. `L` also toggles. */}
+            {/* Three taps: mark A, mark B (loop starts), turn the loop off.
+                The x cancels a half-set loop or clears a running one. `L` too. */}
             <button
               class="pa-hud__pill pa-hud__pill--loop"
               id="pa-loop"
               type="button"
-              data-tip={
-                engine.state.loopRegion ? t('learn.pa.loopRestartTip') : t('learn.pa.loopOnTip')
-              }
-              aria-label={
-                engine.state.loopRegion ? t('learn.pa.loopRestartAria') : t('learn.pa.loopOnAria')
-              }
-              /* No aria-pressed: a momentary action, not a toggle. It also drove
-                 the accent styling that belongs to Wait, a real toggle. */
-              onClick={() => (engine.state.loopRegion ? engine.restart() : props.onToggleLoop())}
+              data-tip={loopTip()}
+              aria-label={loopTip()}
+              onClick={() => props.onToggleLoop()}
             >
               <span innerHTML={LOOP_GLYPH} />
-              <span>
-                <Show when={engine.state.loopRegion} fallback={t('learn.pa.loopLabel')}>
-                  {t('learn.pa.loopRestartLabel')}
-                </Show>
-              </span>
+              <span>{loopLabel()}</span>
               <Show when={engine.state.loopRegion}>
                 {(region) => (
-                  // Fixed slot: this updates on every pointermove during a drag.
                   <span class="pa-hud__pill-sub">
                     {(region().end - region().start).toFixed(1)}s
                   </span>
                 )}
               </Show>
             </button>
-            <Show when={engine.state.loopRegion}>
+            <Show when={engine.state.loopRegion !== null || engine.state.loopPendingStart !== null}>
               <button
                 class="pa-hud__loop-clear"
                 type="button"

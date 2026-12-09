@@ -22,7 +22,7 @@ Learning Tab
 
 > ✅ DONE (+ added a Previous note button beside it) — reposition the next note button aligned far left of the menu to better align with thumb positioning.
 
->loop function is very janky, I could not get the track to loop correctly. The ui is confusing and there is not a clear indicator which little tab is for the beginning of the loop and which one is for the end.
+> ✅ DONE (tap A / tap B, labelled markers, Wait holds at loop start) — loop function is very janky, I could not get the track to loop correctly. The ui is confusing and there is not a clear indicator which little tab is for the beginning of the loop and which one is for the end.
 
 >make the main menu for learn and play mode more mobile friendly, all ui elements should fit within the confines of the screen. 
 

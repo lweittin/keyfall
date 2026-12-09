@@ -47,6 +47,9 @@ export const playAlongDescriptor: ExerciseDescriptor = {
 // zone + loop band) behind a single Exercise surface. Reads the MIDI from
 // the shared app store — it must be loaded before launch; the hub gates the
 // card when it isn't.
+// How far before a held note's onset A sits (and B before the next onset).
+const LOOP_LEAD_IN_SEC = 0.05
+
 class PlayAlongExercise implements Exercise {
   readonly descriptor = playAlongDescriptor
   private engine: PlayAlongEngine
@@ -207,9 +210,38 @@ class PlayAlongExercise implements Exercise {
   // Loop on/off. Switching it on seeds a region at the playhead which the
   // bracket handles then trim. The HUD button and the `L` shortcut both route
   // here so the two stay in sync.
+  // Loop button / L: 1st tap marks A, 2nd marks B and starts looping, 3rd
+  // turns the loop off. Holding at a note (Wait, or Prev/Next) places A just
+  // before it and B just after it, so both marked notes are in the loop.
   private toggleLoop(): void {
     if (!this.ctx.learnState.state.loadedMidi) return
-    this.engine.toggleLoop(this.ctx.services.clock.currentTime)
+    const engine = this.engine
+    const practice = engine.practice
+    const now = this.ctx.services.clock.currentTime
+    const held = practice.isWaiting ? practice.peekNextStep() : null
+
+    if (engine.state.loopRegion) {
+      engine.clearLoop()
+      return
+    }
+    if (engine.state.loopPendingStart === null) {
+      engine.markLoopStart(held ? held.time - LOOP_LEAD_IN_SEC : now)
+      return
+    }
+    let end = now
+    if (held) {
+      // Through the held note's sound, but clear of the next note's onset so
+      // Wait doesn't stop on a note outside the loop before it wraps.
+      const following = practice.peekStepAfterNext()
+      end = held.latestEnd
+      if (following) end = Math.min(end, following.time - LOOP_LEAD_IN_SEC)
+      end = Math.max(end, held.time + LOOP_LEAD_IN_SEC)
+    }
+    const region = engine.markLoopEnd(end)
+    if (!region) return
+    // Start the loop from A; with Wait on, hold at its first note.
+    engine.seek(region.start)
+    practice.holdAtNextStep()
   }
 
   private stepSpeed(delta: number): void {

@@ -243,6 +243,13 @@ export class PracticeEngine {
     return idx >= 0 ? (this.steps[idx] ?? null) : null
   }
 
+  // The step after the one under the cursor (after the held note, when
+  // holding). Null at the end.
+  peekStepAfterNext(): PracticeStep | null {
+    if (this.nextStepIdx < 0) return null
+    return this.steps[this.nextStepIdx + 1] ?? null
+  }
+
   // Hold at the step under the cursor right now, without waiting for a clock
   // tick (a paused clock never ticks). Used to park the roll after a manual
   // step back. Returns false when Wait is off or nothing is left to hold at.

@@ -910,3 +910,57 @@ describe('PlayAlongEngine wait toggle', () => {
     expect(clock.playing).toBe(false)
   })
 })
+
+describe('PlayAlongEngine tap-A / tap-B loop', () => {
+  it('marks A, then B closes the loop; either order works', () => {
+    const { services, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi())
+    engine.markLoopStart(10)
+    expect(engine.state.loopPendingStart).toBe(10)
+    expect(engine.state.loopRegion).toBeNull()
+
+    expect(engine.markLoopEnd(4)).toEqual({ start: 4, end: 10 })
+    expect(engine.state.loopPendingStart).toBeNull()
+    expect(engine.state.loopRegion).toEqual({ start: 4, end: 10 })
+  })
+
+  it('refuses a B too close to A and keeps A marked', () => {
+    const { services, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi())
+    engine.markLoopStart(5)
+    expect(engine.markLoopEnd(5.1)).toBeNull()
+    expect(engine.state.loopPendingStart).toBe(5)
+    expect(engine.state.loopRegion).toBeNull()
+  })
+
+  it('clearLoop cancels a half-set loop too', () => {
+    const { services, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi())
+    engine.markLoopStart(3)
+    engine.clearLoop()
+    expect(engine.state.loopPendingStart).toBeNull()
+  })
+
+  it('with Wait on, jumping back from B holds at the first note of the loop', () => {
+    const { services, clock, learnState } = makeServices()
+    const engine = new PlayAlongEngine({ services, learnState })
+    engine.attach(makeMidi()) // chords at 2 s and 4 s
+    engine.setWaitEnabled(true)
+    engine.markLoopStart(1.95)
+    engine.markLoopEnd(3)
+    engine.seek(1.95)
+    engine.play()
+    clock.emit(2) // holds at the 2 s chord
+    for (const p of [60, 64, 67]) engine.onNoteOn({ pitch: p, velocity: 1, clockTime: 2 } as never)
+    expect(engine.practice.isWaiting).toBe(false)
+
+    clock.emit(3) // reaches B → wraps to A
+    expect(clock.currentTime).toBeCloseTo(1.95)
+    clock.emit(2) // plays on to the loop's first chord again
+    expect(engine.practice.isWaiting).toBe(true)
+    expect([...engine.practice.peekNextStep()!.pitches].sort()).toEqual([60, 64, 67])
+  })
+})

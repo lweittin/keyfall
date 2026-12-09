@@ -59,6 +59,8 @@ export interface EngineOptions {
 export interface PlayAlongState {
   // Active loop region (start, end). Null = loop off.
   loopRegion: LoopRegion | null
+  // Point A of a loop being set up: marked, waiting for B. Null otherwise.
+  loopPendingStart: number | null
   speedPct: number
   hand: HandFilter
   cleanPasses: number
@@ -108,6 +110,7 @@ export class PlayAlongEngine {
     this.services = opts.services
     const [state, setState] = createStore<PlayAlongState>({
       loopRegion: null,
+      loopPendingStart: null,
       speedPct: 100,
       hand: 'both',
       cleanPasses: 0,
@@ -396,7 +399,27 @@ export class PlayAlongEngine {
   }
 
   clearLoop(): void {
-    this.setState('loopRegion', null)
+    this.setState({ loopRegion: null, loopPendingStart: null })
+  }
+
+  // Tap-A / tap-B loop setup. Marking A replaces any loop in place.
+  markLoopStart(time: number): void {
+    const dur = this.state.duration
+    const t = Math.max(0, dur > 0 ? Math.min(dur, time) : time)
+    this.setState({ loopRegion: null, loopPendingStart: t })
+  }
+
+  // Close the loop at B. A and B may come in either order; a span shorter
+  // than MIN_LOOP_SEC is refused (returns null, A stays marked).
+  markLoopEnd(time: number): LoopRegion | null {
+    const a = this.state.loopPendingStart
+    if (a === null) return null
+    const dur = this.state.duration
+    const b = Math.max(0, dur > 0 ? Math.min(dur, time) : time)
+    const region: LoopRegion = { start: Math.min(a, b), end: Math.max(a, b) }
+    if (region.end - region.start < MIN_LOOP_SEC) return null
+    this.setState({ loopRegion: region, loopPendingStart: null })
+    return region
   }
 
   // ── Internal ──────────────────────────────────────────────────────────

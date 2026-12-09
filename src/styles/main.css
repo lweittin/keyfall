@@ -1695,67 +1695,40 @@ body.coachmark-open #top-strip.strip--dim {
   min-width: 80px;
 }
 
-/* Loop handles. A knob on a rail BELOW the slider, joined to the track by a
-   thin stem. The knob is the only interactive part and it sits entirely clear
-   of the input's 18px hit area — overlapping it would hand every press to the
-   slider (which paints above the overlay) and seek instead of dragging. */
-.pa-hud__loop-handle {
+/* Loop markers on a rail BELOW the slider, joined to the track by a stem at
+   the exact edge time. Display only (pointer-events: none) so a touch near
+   them always reaches the slider; the Loop button sets them. Green A starts
+   the loop, red B ends it. */
+.pa-hud__loop-mark {
   position: absolute;
   top: 19px;
-  width: 14px;
-  height: 10px;
-  padding: 0;
-  background: var(--accent);
-  border: none;
-  cursor: ew-resize;
-  touch-action: none;
+  transform: translateX(-50%);
+  min-width: 14px;
+  height: 12px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font: 700 9px / 12px var(--font);
+  color: #0b0b12;
+  text-align: center;
+  pointer-events: none;
 }
-/* Stem up to the track, so the knob reads as attached to the loop edge rather
-   than floating. Decorative only. */
-/* Stem marks the exact edge time, and sits on whichever side of the knob the
-   region is — so the pair reads as a bracket around the loop. */
-.pa-hud__loop-handle::before {
+.pa-hud__loop-mark::before {
   content: "";
   position: absolute;
   bottom: 100%;
+  left: 50%;
   width: 2px;
   height: 12px;
-  background: var(--accent);
-  pointer-events: none;
+  margin-left: -1px;
+  background: inherit;
 }
-/* Enlarged grab area — a 14px knob is fine to look at, too small to hit. */
-.pa-hud__loop-handle::after {
-  content: "";
-  position: absolute;
-  inset: -7px -8px;
-}
-/* Anchored OUTWARD, not centred. Centring both on their own edge made them
-   overlap whenever the loop was short relative to the piece — a 4-bar seed is
-   ~4% of a 3-minute file, so two 14px knobs landed ~8px apart and merged into
-   one blob. Sitting outside the region they always read as a start and an end,
-   however narrow the loop gets, and the lit span between them stays visible. */
-.pa-hud__loop-handle--start {
+.pa-hud__loop-mark--a {
   left: var(--loop-a-pct, 0%);
-  margin-left: -14px;
-  border-radius: 3px 0 0 3px;
+  background: #4ade80;
 }
-.pa-hud__loop-handle--start::before {
-  right: 0;
-}
-.pa-hud__loop-handle--end {
-  left: var(--loop-b-pct, 0%);
-  border-radius: 0 3px 3px 0;
-}
-.pa-hud__loop-handle--end::before {
-  left: 0;
-}
-.pa-hud__loop-handle:hover,
-.pa-hud__loop-handle:active {
-  background: color-mix(in srgb, var(--accent) 75%, #fff);
-}
-.pa-hud__loop-handle:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-soft);
+.pa-hud__loop-mark--b {
+  left: var(--loop-b-pct, 100%);
+  background: #f87171;
 }
 
 .pa-hud__scrubber {
@@ -1796,7 +1769,8 @@ body.coachmark-open #top-strip.strip--dim {
 /* Outside the loop is dimmed on the track itself — one gradient, no overlay
    elements, so nothing can fight the slider for paint order or swallow its
    pointer events. Only applies while a loop is active. */
-.pa-hud__scrubber-wrap--loop {
+.pa-hud__scrubber-wrap--loop,
+.pa-hud__scrubber-wrap--marking {
   height: 30px;
 }
 
