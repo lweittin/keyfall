@@ -1,0 +1,37 @@
+Feature Removal
+
+>Live tab, UI menu option for midi controller and export. These features should be replaced with a gear symbol that provides access to a settings menu for general options. (Display note toggle, Language, Chord read out toggle, transpose etc..)
+
+>telemetry and whatnot
+
+>sight reading practice in main menu
+
+
+Bugs
+
+>choosing any instrument other than the default piano will cause the audio crackle issue. Certain instruments will permanently stop the audio from functioning correctly and require a hard restart of the program in order to fix.
+ 
+
+Learning Tab
+
+>wait mode is not working as intended. Pressing the button only occasionally working as intended and allows the piano roll to progress without stopping it. This should work every time the button is pressed. Pressing it a second time should resume the process of stopping at each individual note.
+
+>Remove the record/score system. Without a midi keyboard it’s a waste of real estate.
+
+>reposition the next note button aligned far left of the menu to better align with thumb positioning.
+
+>loop function is very janky, I could not get the track to loop correctly. The ui is confusing and there is not a clear indicator which little tab is for the beginning of the loop and which one is for the end.
+
+Play mode
+
+>move transpose button into the setting menu
+
+>The controls in the play menu are very squished, maybe use the same formatting as Learning mode to keep the UI clean, break it up into two tiers with the track bar  and play button on top, sliders for playback speed, note height, mute button on the bottom.
+
+> Remove volume slider from controls, possibly set a global volume in the setting menu defaulted to 100%, volume can be controlled with the phone itself.
+
+Other
+
+>make the letters on the notes slightly larger so they’re readable at a distance, possible size setting in the settings menu
+
+>color sharps a slightly darker shade so they’re easier to distinguish while they’re falling. 
