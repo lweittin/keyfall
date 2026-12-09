@@ -1,6 +1,7 @@
-import { createSignal, For } from 'solid-js'
+import { createSignal, For, Show } from 'solid-js'
 import { render } from 'solid-js/web'
 import { LOCALES, type LocaleCode, locale, t } from '../i18n'
+import { LABEL_SCALE_MAX, LABEL_SCALE_MIN } from '../renderer/noteLabels'
 import type { ParticleStyle, ParticleStyleInfo } from '../renderer/particleStyles'
 import { accentCSS, type Theme } from '../renderer/theme'
 import { TRANSPOSE_LIMIT } from '../store/state'
@@ -28,6 +29,8 @@ export interface CustomizeMenuCallbacks {
   onTranspose: (semitones: number) => void
   volume: () => number
   onVolume: (v: number) => void
+  labelScale: () => number
+  onLabelScale: (scale: number) => void
 }
 
 interface TriggerProps {
@@ -83,6 +86,8 @@ interface MenuProps {
   onTranspose: (semitones: number) => void
   volume: () => number
   onVolume: (v: number) => void
+  labelScale: () => number
+  onLabelScale: (scale: number) => void
   onClose: () => void
   registerEl: (el: HTMLElement) => void
 }
@@ -311,6 +316,30 @@ function MenuView(props: MenuProps) {
               <span class="customize-toggle-knob"></span>
             </span>
           </button>
+          {/* Only meaningful while labels are on. */}
+          <Show when={props.noteLabelsOn()}>
+            <div class="customize-volume customize-label-size">
+              <span class="customize-toggle-body">
+                <span class="customize-toggle-name">{t('customize.labelSize')}</span>
+              </span>
+              <span class="customize-volume-control">
+                <input
+                  type="range"
+                  class="mini-slider"
+                  min={LABEL_SCALE_MIN}
+                  max={LABEL_SCALE_MAX}
+                  step="0.1"
+                  value={props.labelScale()}
+                  style={{
+                    '--pct': `${((props.labelScale() - LABEL_SCALE_MIN) / (LABEL_SCALE_MAX - LABEL_SCALE_MIN)) * 100}%`,
+                  }}
+                  aria-label={t('customize.labelSize')}
+                  onInput={(e) => props.onLabelScale(parseFloat(e.currentTarget.value))}
+                />
+                <span class="customize-volume-val">{Math.round(props.labelScale() * 100)}%</span>
+              </span>
+            </div>
+          </Show>
         </div>
 
         <div class="customize-section customize-section--footer">
@@ -490,6 +519,8 @@ export class CustomizeMenu {
           onTranspose={(n) => callbacks.onTranspose(n)}
           volume={() => callbacks.volume()}
           onVolume={(v) => callbacks.onVolume(v)}
+          labelScale={() => callbacks.labelScale()}
+          onLabelScale={(k) => callbacks.onLabelScale(k)}
           onClose={() => this.close(true)}
           registerEl={(el) => {
             this.menu = el

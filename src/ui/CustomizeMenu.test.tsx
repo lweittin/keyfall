@@ -45,6 +45,8 @@ describe('Appearance panel lifecycle', () => {
       onTranspose: vi.fn(),
       volume: () => 1,
       onVolume: vi.fn(),
+      labelScale: () => 1.4,
+      onLabelScale: vi.fn(),
       onSelectLocale: vi.fn(),
     })
   })
@@ -150,6 +152,8 @@ describe('Settings transpose row', () => {
       onTranspose,
       volume: () => 1,
       onVolume: vi.fn(),
+      labelScale: () => 1.4,
+      onLabelScale: vi.fn(),
     })
     const btn = (label: string) =>
       panelHost.querySelector<HTMLButtonElement>(`.customize-transpose [aria-label="${label}"]`)!
@@ -193,6 +197,8 @@ describe('Settings transpose row', () => {
       onTranspose: vi.fn(),
       volume: () => 1,
       onVolume,
+      labelScale: () => 1.4,
+      onLabelScale: vi.fn(),
     })
     expect(panelHost.querySelector('.customize-volume-val')!.textContent).toBe('100%')
     const slider = panelHost.querySelector<HTMLInputElement>('.customize-volume input')!

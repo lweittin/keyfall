@@ -379,6 +379,12 @@ export class PianoRollRenderer {
     this.noteRenderer.setLabelsEnabled(on)
   }
 
+  // Letter size multiplier (1–2). Takes effect on the next frame.
+  setNoteLabelScale(scale: number): void {
+    this.noteRenderer.setLabelScale(scale)
+    this.presentFrame()
+  }
+
   setKeyboardHeight(px: number): void {
     if (!this.applyKeyboardHeight(px)) return
     this.rebuildStaticLayers()

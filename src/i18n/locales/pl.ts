@@ -82,6 +82,7 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'customize.chord.sub': 'Nazywa to, co brzmi · tryb na żywo',
   'customize.noteLabels': 'Nazwy dźwięków',
   'customize.noteLabels.sub': 'Podpisuje spadające nuty · graj razem',
+  'customize.labelSize': 'Rozmiar liter',
   'customize.transpose': 'Transpozycja',
   'customize.transpose.sub': 'Przesuń wysokość utworu o półtony · tryb Gry',
   'customize.volume': 'Głośność',

@@ -35,6 +35,19 @@ export function pitchClassName(pitch: number): string {
 const FONT_NAME = 'midee-note-label'
 const FONT_SIZE = 10
 
+// Label size multiplier (Settings → Letter size). Every dimension below is the
+// 1× value and scales with it. The bitmap font is rasterised once at the
+// largest size and drawn smaller, so glyphs stay crisp at every setting.
+export const LABEL_SCALE_MIN = 1
+export const LABEL_SCALE_MAX = 2
+// Slightly larger than the original 10px so labels read from a distance.
+export const LABEL_SCALE_DEFAULT = 1.4
+
+export function clampLabelScale(scale: number): number {
+  if (!Number.isFinite(scale)) return LABEL_SCALE_DEFAULT
+  return Math.min(LABEL_SCALE_MAX, Math.max(LABEL_SCALE_MIN, scale))
+}
+
 // The label sits in a small pill at the bar's leading (bottom) edge: a darker
 // shade of the bar's own colour under white text. Bars are drawn at velocity
 // alpha over a near-black background, so the effective bar colour varies a
@@ -66,19 +79,26 @@ const MIN_TEXT_PAD_X = 1
 // Pill width for a bar, or 0 when the label can't fit. Prefers the comfortable
 // inset; on narrow bars widens the pill as far as the overhang allows.
 // Pure so it can be unit-tested.
-export function pillWidth(textWidth: number, barWidth: number, barHeight: number): number {
+export function pillWidth(
+  textWidth: number,
+  barWidth: number,
+  barHeight: number,
+  scale = 1,
+): number {
   if (barHeight < MIN_BAR_HEIGHT) return 0
-  const maxPill = barWidth + MAX_PILL_OVERHANG_X * 2
-  if (maxPill < textWidth + MIN_TEXT_PAD_X * 2) return 0
-  const preferred = barWidth - PILL_INSET_X * 2
-  const needed = textWidth + TEXT_PAD_X * 2
+  const maxPill = barWidth + MAX_PILL_OVERHANG_X * scale * 2
+  if (maxPill < textWidth + MIN_TEXT_PAD_X * scale * 2) return 0
+  const preferred = barWidth - PILL_INSET_X * scale * 2
+  const needed = textWidth + TEXT_PAD_X * scale * 2
   return Math.max(preferred, Math.min(needed, maxPill))
 }
 
 // Top edge of the pill for a bar whose leading (bottom) edge is `bottomY`.
-export function pillTop(bottomY: number, barHeight: number): number {
-  if (barHeight >= INSET_BAR_HEIGHT) return bottomY - PILL_INSET_BOTTOM - PILL_HEIGHT
-  return bottomY - barHeight / 2 - PILL_HEIGHT / 2
+export function pillTop(bottomY: number, barHeight: number, scale = 1): number {
+  const pillH = PILL_HEIGHT * scale
+  const inset = PILL_INSET_BOTTOM * scale
+  if (barHeight >= INSET_BAR_HEIGHT * scale) return bottomY - inset - pillH
+  return bottomY - barHeight / 2 - pillH / 2
 }
 
 // Darker shade of the bar colour for the pill — keeps the label "of" its bar.
@@ -101,6 +121,8 @@ export class NoteLabelLayer {
   private textWidths: number[] | null = null
   private style: TextStyle | null = null
   private installing = false
+  private fontInstalled = false
+  private scale = LABEL_SCALE_DEFAULT
 
   constructor() {
     this.container = new Container()
@@ -119,7 +141,7 @@ export class NoteLabelLayer {
         name: FONT_NAME,
         style: {
           fontFamily: 'Inter, system-ui, sans-serif',
-          fontSize: FONT_SIZE,
+          fontSize: FONT_SIZE * LABEL_SCALE_MAX,
           fontWeight: '600',
           fill: 0xffffff,
         },
@@ -127,19 +149,35 @@ export class NoteLabelLayer {
         resolution: 2,
         padding: 2,
       })
-      // Dynamic bitmap fonts apply the *text* style's fill as a tint — it must
-      // be set here, not only on the installed font.
-      const style = new TextStyle({ fontFamily: FONT_NAME, fontSize: FONT_SIZE, fill: INK })
-      // measureText reports glyph-atlas units; `scale` maps them to FONT_SIZE px.
-      this.textWidths = PITCH_CLASS_NAMES.map((s) => {
-        const m = BitmapFontManager.measureText(s, style)
-        return m.width * m.scale
-      })
-      this.style = style
+      this.fontInstalled = true
+      this.applyScale()
     }
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined
     if (fonts?.ready) void fonts.ready.then(install, install)
     else install()
+  }
+
+  // Build the text style for the current scale and re-measure the labels.
+  private applyScale(): void {
+    if (!this.fontInstalled) return
+    const fontSize = FONT_SIZE * this.scale
+    // Dynamic bitmap fonts apply the *text* style's fill as a tint — it must
+    // be set here, not only on the installed font.
+    const style = new TextStyle({ fontFamily: FONT_NAME, fontSize, fill: INK })
+    // measureText reports glyph-atlas units; `scale` maps them to fontSize px.
+    this.textWidths = PITCH_CLASS_NAMES.map((s) => {
+      const m = BitmapFontManager.measureText(s, style)
+      return m.width * m.scale
+    })
+    this.style = style
+    for (const label of this.pool) label.style = style
+  }
+
+  setScale(scale: number): void {
+    const next = clampLabelScale(scale)
+    if (next === this.scale) return
+    this.scale = next
+    this.applyScale()
   }
 
   setEnabled(on: boolean): void {
@@ -179,7 +217,9 @@ export class NoteLabelLayer {
     const widths = this.textWidths
     if (!widths) return
     const pc = ((pitch % 12) + 12) % 12
-    const pillW = pillWidth(widths[pc]!, w, h)
+    const k = this.scale
+    const pillW = pillWidth(widths[pc]!, w, h, k)
+    const pillH = PILL_HEIGHT * k
     if (pillW === 0) return
 
     let label = this.pool[this.used]
@@ -195,14 +235,14 @@ export class NoteLabelLayer {
     // Pill follows the bar's dimming (velocity / practice focus) so quiet or
     // out-of-focus tracks stay quiet; the text keeps most of its contrast on
     // top of it either way.
-    const top = pillTop(bottomY, h)
-    this.pills.roundRect(x + (w - pillW) / 2, top, pillW, PILL_HEIGHT, PILL_RADIUS)
+    const top = pillTop(bottomY, h, k)
+    this.pills.roundRect(x + (w - pillW) / 2, top, pillW, pillH, PILL_RADIUS * k)
     this.pills.fill({ color: pillColor(color), alpha: PILL_ALPHA * alpha })
 
     label.text = PITCH_CLASS_NAMES[pc]!
     label.alpha = INK_ALPHA * Math.max(alpha, 0.6)
     // +0.5: optical centre of caps sits a hair below the em box's centre.
-    label.position.set(x + w / 2, top + PILL_HEIGHT / 2 + 0.5)
+    label.position.set(x + w / 2, top + pillH / 2 + 0.5)
     label.visible = true
   }
 

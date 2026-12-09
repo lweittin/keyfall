@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js'
 import { Metronome } from './audio/Metronome'
 import { INSTRUMENTS, type InstrumentId, SynthEngine } from './audio/SynthEngine'
 import { MasterClock } from './core/clock/MasterClock'
@@ -27,6 +28,12 @@ import { SessionRecorder } from './midi/SessionRecorder'
 import { sessionToMidiFile } from './midi/SessionToMidi'
 import type { LearnController } from './modes/LearnController'
 import { MODE_CAPTURES_LIVE, type ModeContext } from './modes/ModeController'
+import {
+  clampLabelScale,
+  LABEL_SCALE_DEFAULT,
+  LABEL_SCALE_MAX,
+  LABEL_SCALE_MIN,
+} from './renderer/noteLabels'
 import { PianoRollRenderer } from './renderer/PianoRollRenderer'
 import { ALL_PARTICLE_STYLES, PARTICLE_STYLES, type ParticleStyle } from './renderer/particleStyles'
 import { ALL_THEMES, accentCSS, THEMES, type Theme, type ThemeId } from './renderer/theme'
@@ -132,6 +139,10 @@ export class App {
   private chordLastSig = ''
   private chordOverlayOn = false
   private noteLabelsOn = false
+  // Reactive so the Settings slider follows it.
+  private labelScaleSig = createSignal(clampLabelScale(labelScaleStore.load() / 100))
+  private labelScale = this.labelScaleSig[0]
+  private setLabelScale = this.labelScaleSig[1]
 
   private themeIndex = indexOfId(THEMES, themeStore.load())
   private instrumentIndex = indexOfId(INSTRUMENTS, instrumentStore.load())
@@ -483,6 +494,13 @@ export class App {
           this.store.setState('volume', v)
           volumeStore.save(Math.round(v * 100))
         },
+        labelScale: () => this.labelScale(),
+        onLabelScale: (k) => {
+          const next = clampLabelScale(k)
+          this.setLabelScale(next)
+          this.renderer.setNoteLabelScale(next)
+          labelScaleStore.save(Math.round(next * 100))
+        },
         // Locale change is rare, and almost every part of the UI was built
         // with the previous locale baked in via template literals. Reload
         // is the simplest correct path: persistence happens in setLocale,
@@ -496,6 +514,7 @@ export class App {
     this.customizeMenu.setChord(this.chordOverlayOn)
 
     this.noteLabelsOn = noteLabelsStore.load()
+    this.renderer.setNoteLabelScale(this.labelScale())
     this.renderer.setNoteLabels(this.noteLabelsOn)
     this.customizeMenu.setNoteLabels(this.noteLabelsOn)
 
@@ -1545,6 +1564,13 @@ const chordOverlayStore = booleanPersisted('midee.chordOverlay', true)
 // Note-name labels on the bars default off — a play-along aid, not the
 // default look. Never rename the key.
 const noteLabelsStore = booleanPersisted('midee.noteLabels', false)
+// Note letter size in percent (Settings → Letter size).
+const labelScaleStore = numberPersisted(
+  'midee.noteLabelScalePct',
+  Math.round(LABEL_SCALE_DEFAULT * 100),
+  Math.round(LABEL_SCALE_MIN * 100),
+  Math.round(LABEL_SCALE_MAX * 100),
+)
 
 // Persisted id → list index. Stores only return roster ids, so -1 is unreachable.
 function indexOfId<T extends { id: string }>(list: readonly T[], id: string): number {

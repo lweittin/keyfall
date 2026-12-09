@@ -80,6 +80,7 @@ const fr: Messages = {
   'customize.chord.sub': 'Nommer les accords joués · mode direct',
   'customize.noteLabels': 'Noms des notes',
   'customize.noteLabels.sub': 'Étiquette les notes qui tombent · jouer en même temps',
+  'customize.labelSize': 'Taille des lettres',
   'customize.transpose': 'Transposer',
   'customize.transpose.sub': 'Décale la hauteur du morceau en demi-tons · mode Lecture',
   'customize.volume': 'Volume',

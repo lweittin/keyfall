@@ -73,6 +73,7 @@ const zhCN: Messages = {
   'customize.chord.sub': '显示当前发声的和弦 · 实时模式',
   'customize.noteLabels': '音名标注',
   'customize.noteLabels.sub': '在下落的音符上标注音名 · 跟着弹奏',
+  'customize.labelSize': '字母大小',
   'customize.transpose': '移调',
   'customize.transpose.sub': '以半音为单位调整歌曲音高 · 播放模式',
   'customize.volume': '音量',

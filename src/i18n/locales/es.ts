@@ -77,6 +77,7 @@ const es: Messages = {
   'customize.chord.sub': 'Nombra lo que está sonando · modo en vivo',
   'customize.noteLabels': 'Nombres de notas',
   'customize.noteLabels.sub': 'Etiqueta las notas que caen · toca junto',
+  'customize.labelSize': 'Tamaño de letra',
   'customize.transpose': 'Transponer',
   'customize.transpose.sub': 'Cambia el tono de la canción en semitonos · modo Tocar',
   'customize.volume': 'Volumen',

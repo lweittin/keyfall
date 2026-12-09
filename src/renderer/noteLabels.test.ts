@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { pillColor, pillTop, pillWidth, pitchClassName } from './noteLabels'
+import {
+  clampLabelScale,
+  LABEL_SCALE_DEFAULT,
+  pillColor,
+  pillTop,
+  pillWidth,
+  pitchClassName,
+} from './noteLabels'
 
 describe('pitchClassName', () => {
   it('names pitches with sharps and the ♯ glyph', () => {
@@ -23,14 +30,15 @@ describe('pillWidth', () => {
 
   it('widens past the bar edges for a two-glyph label on a black key', () => {
     // 14px black-key bar, 11.5px "F♯": needs 11.5 + 2×3 = 17.5 > preferred 8,
-    // and fits within bar + 2px overhang per side = 18.
+    // and fits within bar + 6px overhang per side = 26.
     expect(pillWidth(11.5, 14, 40)).toBe(17.5)
-    // Narrower still: capped at the overhang limit, padding squeezes.
-    expect(pillWidth(11.5, 11, 40)).toBe(15)
+    // Narrower still: capped at the overhang limit (4 + 2×6 = 16), padding squeezes.
+    expect(pillWidth(11.5, 4, 40)).toBe(16)
   })
 
   it('returns 0 when the text cannot fit with 1px padding, or the bar is short', () => {
-    expect(pillWidth(11.5, 9, 40)).toBe(0)
+    // 1px bar: 1 + 2×6 = 13 < 11.5 + 2×1.
+    expect(pillWidth(11.5, 1, 40)).toBe(0)
     expect(pillWidth(6, 24, 7)).toBe(0)
   })
 })
@@ -52,5 +60,25 @@ describe('pillColor', () => {
     expect(pillColor(0xffffff)).toBe(0x383838)
     expect(pillColor(0x6060ff)).toBe(0x151538)
     expect(pillColor(0x000000)).toBe(0x000000)
+  })
+})
+
+describe('label scale', () => {
+  it('scales the pill padding and inset with the letter size', () => {
+    // 2×: 6px text on a wide bar keeps a 2×3px inset per side.
+    expect(pillWidth(12, 40, 60, 2)).toBe(40 - 12)
+    // 2× pill is 28px tall with an 8px inset on a tall bar.
+    expect(pillTop(100, 60, 2)).toBe(100 - 8 - 28)
+  })
+
+  it('lets a big label still fit a narrow black-key bar via the scaled overhang', () => {
+    // 16px "F♯" at 1.4×: bar 10px + 2×8.4px overhang = 26.8 ≥ 16 + 2×1.4.
+    expect(pillWidth(16, 10, 40, 1.4)).toBeGreaterThan(0)
+  })
+
+  it('clamps the scale to 1–2 and falls back to the default on junk', () => {
+    expect(clampLabelScale(0.5)).toBe(1)
+    expect(clampLabelScale(3)).toBe(2)
+    expect(clampLabelScale(Number.NaN)).toBe(LABEL_SCALE_DEFAULT)
   })
 })

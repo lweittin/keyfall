@@ -82,6 +82,10 @@ export class NoteRenderer {
     if (mode === 'filter') this.bakedGlow.release()
   }
 
+  setLabelScale(scale: number): void {
+    this.labels.setScale(scale)
+  }
+
   setLabelsEnabled(on: boolean): void {
     this.labels.setEnabled(on)
   }
