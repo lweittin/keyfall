@@ -21,13 +21,6 @@ function isMidiFile(name: string): boolean {
   return lower.endsWith('.mid') || lower.endsWith('.midi')
 }
 
-function getHomeMidiStatus(status: MidiDeviceStatus, deviceName: string): string {
-  if (status === 'connected') return deviceName || t('home.midi.ready')
-  if (status === 'blocked') return t('home.midi.blocked')
-  if (status === 'unavailable') return t('home.midi.unavailable')
-  return t('home.midi.disconnected')
-}
-
 function hasFiles(e: DragEvent): boolean {
   return Array.from(e.dataTransfer?.types ?? []).includes('Files')
 }
