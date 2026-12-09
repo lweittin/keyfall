@@ -67,6 +67,7 @@ class PlayAlongExercise implements Exercise {
       engine: this.engine,
       onToggleLoop: () => this.toggleLoop(),
       onSkipNote: () => this.skipToNextNote(),
+      onPrevNote: () => this.stepBackOneNote(),
     }
     this.harness = createExerciseHarness({
       hud: this.hud,
@@ -241,6 +242,19 @@ class PlayAlongExercise implements Exercise {
         input.emitNoteOff({ pitch, velocity: 0, clockTime: clock.currentTime }, 'touch')
       }
     }, 180)
+  }
+
+  // Back up one note and hold the roll there without playing it, so Next note
+  // replays it. Turns Wait on: holding at a note is what Wait does.
+  private stepBackOneNote(): void {
+    const practice = this.engine.practice
+    if (!practice.isEnabled) this.engine.setWaitEnabled(true)
+    const step = practice.peekPreviousStep()
+    if (!step) return
+    // Just before the onset: the seek re-points the cursor at this step and
+    // the hold stops the roll on it.
+    this.engine.seek(Math.max(0, step.time - 0.02))
+    practice.holdAtNextStep()
   }
 
   private onCleanPass(): void {

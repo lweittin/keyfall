@@ -236,6 +236,24 @@ export class PracticeEngine {
     return this.steps[this.nextStepIdx] ?? null
   }
 
+  // The step before the one the cursor points at: the note just played, or
+  // the one before the note currently held. Past the end, the last step.
+  peekPreviousStep(): PracticeStep | null {
+    const idx = this.nextStepIdx < 0 ? this.steps.length - 1 : this.nextStepIdx - 1
+    return idx >= 0 ? (this.steps[idx] ?? null) : null
+  }
+
+  // Hold at the step under the cursor right now, without waiting for a clock
+  // tick (a paused clock never ticks). Used to park the roll after a manual
+  // step back. Returns false when Wait is off or nothing is left to hold at.
+  holdAtNextStep(): boolean {
+    if (!this.enabled || this.waiting) return false
+    const step = this.steps[this.nextStepIdx]
+    if (!step) return false
+    this.engageWait(step)
+    return true
+  }
+
   private onClockTick(time: number): void {
     if (!this.enabled || !this.midi) return
     if (this.waiting) return

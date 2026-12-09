@@ -370,6 +370,13 @@ const zhCN: Messages = {
   'learn.pa.waitTip': '等待模式 · 在每个和弦处暂停',
   'learn.pa.waitAria': '切换等待模式',
   'learn.pa.waitLabel': '等待',
+  'learn.pa.stepAria': '逐音切换',
+  'learn.pa.prevNoteLabel': '◀ 上一个',
+  'learn.pa.prevNoteAria': '上一个音',
+  'learn.pa.prevNoteTip': '退回一个音',
+  'learn.pa.nextNoteLabel': '下一个 ▶',
+  'learn.pa.nextNoteAria': '下一个音',
+  'learn.pa.nextNoteTip': '替我弹下一个音',
 
   'learn.streak.tip': '练习连续天数 · 最近 14 天',
   'learn.streak.label': '连续天数',

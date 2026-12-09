@@ -30,6 +30,7 @@ export interface PlayAlongHudOptions {
   engine: PlayAlongEngine
   onToggleLoop: () => void
   onSkipNote?: () => void
+  onPrevNote?: () => void
 }
 
 function PlayAlongHudView(props: PlayAlongHudOptions) {
@@ -268,6 +269,27 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
         </div>
 
         <div class="pa-hud__options">
+          {/* Far left, where a thumb rests when holding the phone sideways. */}
+          <fieldset class="pa-hud__step" aria-label={t('learn.pa.stepAria')}>
+            <button
+              class="pa-hud__speed-chip"
+              type="button"
+              data-tip={t('learn.pa.prevNoteTip')}
+              aria-label={t('learn.pa.prevNoteAria')}
+              onClick={() => props.onPrevNote?.()}
+            >
+              {t('learn.pa.prevNoteLabel')}
+            </button>
+            <button
+              class="pa-hud__speed-chip"
+              type="button"
+              data-tip={t('learn.pa.nextNoteTip')}
+              aria-label={t('learn.pa.nextNoteAria')}
+              onClick={() => props.onSkipNote?.()}
+            >
+              {t('learn.pa.nextNoteLabel')}
+            </button>
+          </fieldset>
           {/* Same idea as the play-mode HUD chip: one control that cycles the
               presets, instead of three buttons of which two are always dead
               weight. Shift reverses, which also covers the keyboard since Enter
@@ -286,16 +308,6 @@ function PlayAlongHudView(props: PlayAlongHudOptions) {
             }
           >
             {formatSpeed(engine.state.speedPct / 100)}
-          </button>
-
-          <button
-            class="pa-hud__speed-chip"
-            type="button"
-            data-tip="Play the next note for me"
-            aria-label="Next note"
-            onClick={() => props.onSkipNote?.()}
-          >
-            Next note ▶
           </button>
 
           <fieldset class="pa-hud__segmented" aria-label={t('learn.pa.handsAria')}>

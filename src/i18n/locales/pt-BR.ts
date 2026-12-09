@@ -394,6 +394,13 @@ const ptBR: Messages = {
   'learn.pa.waitTip': 'Modo de espera · pausa em cada acorde',
   'learn.pa.waitAria': 'Alternar modo de espera',
   'learn.pa.waitLabel': 'Esperar',
+  'learn.pa.stepAria': 'Avançar por notas',
+  'learn.pa.prevNoteLabel': '◀ Ant.',
+  'learn.pa.prevNoteAria': 'Nota anterior',
+  'learn.pa.prevNoteTip': 'Voltar uma nota',
+  'learn.pa.nextNoteLabel': 'Próx. ▶',
+  'learn.pa.nextNoteAria': 'Próxima nota',
+  'learn.pa.nextNoteTip': 'Toque a próxima nota para mim',
 
   'learn.streak.tip': 'Sequência de prática · últimos 14 dias',
   'learn.streak.label': 'dias seguidos',

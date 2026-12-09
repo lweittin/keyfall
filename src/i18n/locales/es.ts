@@ -394,6 +394,13 @@ const es: Messages = {
   'learn.pa.waitTip': 'Modo de espera · pausa en cada acorde',
   'learn.pa.waitAria': 'Alternar modo de espera',
   'learn.pa.waitLabel': 'Esperar',
+  'learn.pa.stepAria': 'Avanzar por notas',
+  'learn.pa.prevNoteLabel': '◀ Ant.',
+  'learn.pa.prevNoteAria': 'Nota anterior',
+  'learn.pa.prevNoteTip': 'Volver una nota',
+  'learn.pa.nextNoteLabel': 'Sig. ▶',
+  'learn.pa.nextNoteAria': 'Nota siguiente',
+  'learn.pa.nextNoteTip': 'Toca la siguiente nota por mí',
 
   'learn.streak.tip': 'Racha de práctica · últimos 14 días',
   'learn.streak.label': 'días de racha',

@@ -388,6 +388,13 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'learn.pa.waitTip': 'Tryb czekania · pauza przy każdym akordzie',
   'learn.pa.waitAria': 'Przełącz tryb czekania',
   'learn.pa.waitLabel': 'Czekaj',
+  'learn.pa.stepAria': 'Przechodź po nutach',
+  'learn.pa.prevNoteLabel': '◀ Poprz.',
+  'learn.pa.prevNoteAria': 'Poprzednia nuta',
+  'learn.pa.prevNoteTip': 'Cofnij o jedną nutę',
+  'learn.pa.nextNoteLabel': 'Dalej ▶',
+  'learn.pa.nextNoteAria': 'Następna nuta',
+  'learn.pa.nextNoteTip': 'Zagraj za mnie następną nutę',
 
   'learn.streak.tip': 'Seria ćwiczeń · ostatnie 14 dni',
   'learn.streak.label': 'dni z rzędu',

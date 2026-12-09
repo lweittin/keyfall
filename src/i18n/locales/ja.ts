@@ -380,6 +380,13 @@ const ja: Messages = {
   'learn.pa.waitTip': 'ウェイトモード · 各コードで停止します',
   'learn.pa.waitAria': 'ウェイトモードを切り替え',
   'learn.pa.waitLabel': 'ウェイト',
+  'learn.pa.stepAria': '音ごとに移動',
+  'learn.pa.prevNoteLabel': '◀ 前へ',
+  'learn.pa.prevNoteAria': '前の音',
+  'learn.pa.prevNoteTip': '1音戻る',
+  'learn.pa.nextNoteLabel': '次へ ▶',
+  'learn.pa.nextNoteAria': '次の音',
+  'learn.pa.nextNoteTip': '次の音を弾いてもらう',
 
   'learn.streak.tip': '練習の連続日数 · 直近 14 日',
   'learn.streak.label': '日連続',

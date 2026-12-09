@@ -396,3 +396,54 @@ describe('PracticeEngine.toggle and dispose', () => {
     expect(onWaitStart).not.toHaveBeenCalled()
   })
 })
+
+describe('PracticeEngine stepping back', () => {
+  const threeNotes = () =>
+    midiWithNotes([
+      { pitch: 60, time: 1 },
+      { pitch: 62, time: 2 },
+      { pitch: 64, time: 3 },
+    ])
+
+  it('peekPreviousStep is the note before the one being held', () => {
+    const { clock, engine } = makeEngine(threeNotes())
+    clock.emit(1)
+    engine.notePressed(60) // clear C
+    clock.emit(2) // now holds at D (62)
+    expect(engine.isWaiting).toBe(true)
+    expect([...engine.peekNextStep()!.pitches]).toEqual([62])
+    expect([...engine.peekPreviousStep()!.pitches]).toEqual([60])
+  })
+
+  it('after clearing a note, previous is the note just played', () => {
+    const { clock, engine } = makeEngine(threeNotes())
+    clock.emit(1)
+    engine.notePressed(60) // clears C, cursor moves to D
+    expect([...engine.peekPreviousStep()!.pitches]).toEqual([60])
+  })
+
+  it('has nothing before the first note', () => {
+    const { clock, engine } = makeEngine(threeNotes())
+    clock.emit(1)
+    expect(engine.peekPreviousStep()).toBeNull()
+  })
+
+  it('holdAtNextStep holds on a paused clock after a seek back', () => {
+    const { clock, engine, onWaitStart } = makeEngine(threeNotes())
+    clock.emit(1)
+    engine.notePressed(60)
+    clock.emit(2) // holding at D
+    engine.notifySeek(0.98) // step back to just before C
+    expect(engine.isWaiting).toBe(false)
+    expect(engine.holdAtNextStep()).toBe(true)
+    expect(engine.isWaiting).toBe(true)
+    expect([...engine.peekNextStep()!.pitches]).toEqual([60])
+    expect(onWaitStart).toHaveBeenCalled()
+  })
+
+  it('holdAtNextStep does nothing while Wait is off', () => {
+    const { engine } = makeEngine(threeNotes())
+    engine.setEnabled(false)
+    expect(engine.holdAtNextStep()).toBe(false)
+  })
+})

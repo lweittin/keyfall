@@ -420,6 +420,13 @@ export const en = {
   'learn.pa.waitTip': 'Wait mode · pauses at each chord',
   'learn.pa.waitAria': 'Toggle wait mode',
   'learn.pa.waitLabel': 'Wait',
+  'learn.pa.stepAria': 'Step through notes',
+  'learn.pa.prevNoteLabel': '◀ Prev',
+  'learn.pa.prevNoteAria': 'Previous note',
+  'learn.pa.prevNoteTip': 'Go back one note',
+  'learn.pa.nextNoteLabel': 'Next ▶',
+  'learn.pa.nextNoteAria': 'Next note',
+  'learn.pa.nextNoteTip': 'Play the next note for me',
 
   // Streak row (Learn hub topbar).
   'learn.streak.tip': 'Practice streak · last 14 days',

@@ -1596,6 +1596,16 @@ body.coachmark-open #top-strip.strip--dim {
   border-top: 1px solid rgba(255, 255, 255, 0.04);
 }
 
+.pa-hud__step {
+  display: inline-flex;
+  gap: 6px;
+  /* Pin the pair to the row's left edge; everything else sits after it. */
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
 .pa-hud__restart {
   display: inline-flex;
   align-items: center;

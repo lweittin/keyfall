@@ -20,7 +20,7 @@ Learning Tab
 
 > ✅ DONE — Remove the record/score system. Without a midi keyboard it’s a waste of real estate.
 
->reposition the next note button aligned far left of the menu to better align with thumb positioning.
+> ✅ DONE (+ added a Previous note button beside it) — reposition the next note button aligned far left of the menu to better align with thumb positioning.
 
 >loop function is very janky, I could not get the track to loop correctly. The ui is confusing and there is not a clear indicator which little tab is for the beginning of the loop and which one is for the end.
 
