@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import solid from 'vite-plugin-solid'
 
@@ -25,8 +26,25 @@ const preloadBodyFont = (): Plugin => ({
   },
 })
 
+// App version, single source of truth: versionName in the Android build file
+// (it also names the GitHub release). Shown on the startup splash.
+const APP_VERSION = (() => {
+  try {
+    const gradle = readFileSync(new URL('./android/app/build.gradle', import.meta.url), 'utf8')
+    return gradle.match(/versionName\s+"([^"]+)"/)?.[1] ?? 'dev'
+  } catch {
+    return 'dev'
+  }
+})()
+
+const injectVersion = (): Plugin => ({
+  name: 'inject-app-version',
+  transformIndexHtml: (html) => html.replaceAll('%APP_VERSION%', APP_VERSION),
+})
+
 export default defineConfig({
-  plugins: [solid(), preloadBodyFont()],
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
+  plugins: [solid(), preloadBodyFont(), injectVersion()],
   // Pre-bundle deps reached only via dynamic `import()` from the export path. Lazy
   // discovery can re-run the dep optimizer while the tab still references old
   // `node_modules/.vite/deps/*` URLs → 504 (Outdated Optimize Dep) + failed dynamic

@@ -99,6 +99,31 @@
 </head>
 
 <body>
+  <!-- Startup splash: continues the native Android splash (logo on black) and
+       shows the version. Styled inline so it paints before the app CSS loads;
+       main.tsx fades it out once the app is up. -->
+  <div id="boot-splash" aria-hidden="true">
+    <style>
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 10000;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; background: #000; transition: opacity 0.35s ease;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      #boot-splash.boot-splash--out { opacity: 0; pointer-events: none; }
+      #boot-splash svg { width: 96px; height: 96px; }
+      #boot-splash .boot-splash-name { color: #f4f4f8; font-size: 22px; font-weight: 600; letter-spacing: 0.02em; }
+      #boot-splash .boot-splash-version { color: rgba(255,255,255,0.45); font-size: 13px; font-variant-numeric: tabular-nums; }
+    </style>
+    <svg viewBox="5 6 22 22" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5"    y="11" width="4" height="14" rx="1" fill="#f97316"/>
+    <rect x="12.5" y="7"  width="4" height="18" rx="1" fill="#f97316"/>
+    <rect x="20"   y="10" width="4" height="12" rx="1" fill="#f97316" opacity="0.65"/>
+    <rect x="5"    y="26" width="22" height="1.5" rx="0.75" fill="#f97316" opacity="0.4"/>
+    </svg>
+    <div class="boot-splash-name">midee</div>
+    <div class="boot-splash-version">v%APP_VERSION%</div>
+  </div>
   <a class="skip-link" href="#app">Skip to main content</a>
   <main id="app" tabindex="-1">
     <canvas id="pianoroll"></canvas>

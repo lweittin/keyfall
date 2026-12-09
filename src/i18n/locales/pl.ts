@@ -10,6 +10,7 @@ type PolishPluralKey = `tracks.notes.${'few' | 'many'}` | `postSession.stats.${'
 
 const pl: Messages & Record<PolishPluralKey, string> = {
   'home.kicker': 'midee · wizualizator MIDI',
+  'home.close': 'Zamknij menu',
   'home.title.html': 'Graj <em>nuty</em>,<br/>patrz, jak rozkwitają.',
   'home.subtitle':
     'Otwórz plik MIDI, aby go zwizualizować, albo graj na żywo klawiaturą, myszą lub kontrolerem MIDI.',

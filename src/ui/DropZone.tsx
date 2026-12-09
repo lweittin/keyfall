@@ -3,6 +3,7 @@ import { render } from 'solid-js/web'
 import { t } from '../i18n'
 import type { MidiDeviceStatus } from '../midi/MidiInputManager'
 import { icons } from './icons'
+import { LibraryList } from './LibraryList'
 import { type GridContents, SamplesGrid } from './SamplesGrid'
 
 export type LoadSource = 'drag' | 'picker'
@@ -31,6 +32,7 @@ interface DropZoneProps {
   onLearnMode?: (() => void) | undefined
   onSample?: SampleHandler | undefined
   onRecent?: RecentHandler | undefined
+  onClose?: (() => void) | undefined
   hidden: () => boolean
   midiStatus: () => { status: MidiDeviceStatus; deviceName: string }
   triggerFilePicker: (fn: () => void) => void
@@ -50,6 +52,7 @@ function DropZoneView(props: DropZoneProps) {
       : false,
   )
   let dragDepth = 0
+  let refreshLibrary: (() => void) | null = null
 
   // Document-level drag listeners so any drop on the page (not just over the
   // dropzone) is interpreted as a file open. Using a per-window depth counter
@@ -94,7 +97,9 @@ function DropZoneView(props: DropZoneProps) {
 
     // Legacy SamplesGrid class — mounts its own DOM. Replaced when T19
     // ports it to a Solid component.
+    // Recents live in the library list above, so the grid shows samples only.
     const samples = new SamplesGrid({
+      includeRecents: false,
       onSelectSample: (id) => props.onSample?.(id),
       onSelectRecent: (id) => props.onRecent?.(id),
       onContents: setGridContents,
@@ -102,7 +107,10 @@ function DropZoneView(props: DropZoneProps) {
     samplesHost.appendChild(samples.root)
     // The dropzone is hidden rather than unmounted between sessions, so the
     // grid must re-read recents each time Home comes back into view.
-    props.registerRefreshGrid(() => samples.refresh())
+    props.registerRefreshGrid(() => {
+      samples.refresh()
+      refreshLibrary?.()
+    })
     onCleanup(() => samples.dispose())
 
     // Expose openFilePicker up to the imperative class shell.
@@ -127,6 +135,16 @@ function DropZoneView(props: DropZoneProps) {
       }}
     >
       <div class="home-card">
+        <Show when={props.onClose}>
+          <button
+            type="button"
+            class="home-close"
+            aria-label={t('home.close')}
+            data-tip={t('home.close')}
+            onClick={() => props.onClose?.()}
+            innerHTML={icons.close(14)}
+          />
+        </Show>
         <span class="home-kicker">{t('home.kicker')}</span>
         {/* biome-ignore lint/a11y/useHeadingContent: `home.title.html` is
             a translation key whose value is raw HTML (for per-locale inline
@@ -173,6 +191,13 @@ function DropZoneView(props: DropZoneProps) {
             )}
           </Show>
         </div>
+
+        <LibraryList
+          onSelect={(id) => props.onRecent?.(id)}
+          registerRefresh={(fn) => {
+            refreshLibrary = fn
+          }}
+        />
 
         <div class="home-samples">
           <div class="home-samples-label">{homeSamplesLabel(gridContents())}</div>
@@ -229,6 +254,7 @@ function DropZoneView(props: DropZoneProps) {
 export class DropZone {
   private disposeRoot: (() => void) | null = null
   private wrapper: HTMLDivElement | null = null
+  private hiddenGetter: () => boolean = () => false
   private hiddenSetter!: (v: boolean) => void
   private statusSetter!: (v: { status: MidiDeviceStatus; deviceName: string }) => void
   private filePicker: (() => void) | null = null
@@ -241,6 +267,7 @@ export class DropZone {
     onSample?: SampleHandler,
     onLearnMode?: () => void,
     onRecent?: RecentHandler,
+    onClose?: () => void,
   ) {
     const [hidden, setHidden] = createSignal(false)
     const [status, setStatus] = createSignal<{
@@ -248,6 +275,7 @@ export class DropZone {
       deviceName: string
     }>({ status: 'disconnected', deviceName: '' })
     this.hiddenSetter = setHidden
+    this.hiddenGetter = hidden
     this.statusSetter = setStatus
 
     const wrapper = document.createElement('div')
@@ -261,6 +289,7 @@ export class DropZone {
           onLearnMode={onLearnMode}
           onSample={onSample}
           onRecent={onRecent}
+          onClose={onClose}
           hidden={hidden}
           midiStatus={status}
           triggerFilePicker={(fn) => {
@@ -291,6 +320,10 @@ export class DropZone {
 
   hide(): void {
     this.hiddenSetter(true)
+  }
+
+  get isHidden(): boolean {
+    return this.hiddenGetter()
   }
 
   dispose(): void {

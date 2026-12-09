@@ -20,3 +20,6 @@ declare global {
     __GLOW_SHOT_TIMES?: Record<string, number>
   }
 }
+
+/** versionName from android/app/build.gradle, injected by vite.config.ts. */
+declare const __APP_VERSION__: string

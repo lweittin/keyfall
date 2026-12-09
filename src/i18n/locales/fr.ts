@@ -6,6 +6,7 @@ import type { Messages } from './en'
 const fr: Messages = {
   // ── Home / dropzone ─────────────────────────────────────────
   'home.kicker': 'midee · visualiseur MIDI',
+  'home.close': 'Fermer le menu',
   'home.title.html': 'Jouez des <em>notes</em>,<br/>voyez-les éclore.',
   'home.subtitle':
     'Ouvrez un fichier MIDI pour le visualiser, ou jouez en direct avec votre clavier, votre souris, ou un contrôleur MIDI.',

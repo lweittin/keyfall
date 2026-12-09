@@ -57,6 +57,7 @@ async function boot(): Promise<void> {
   // auto-detected to a non-English locale.
   if (shouldShowLocaleHint()) showLocaleHint()
   if (justReloadedForStaleChunk()) showToast(t('toast.updated'), 'toast toast--success', 2500)
+  dismissBootSplash()
 
   // Bench runner is a build-time opt-in. `npm run bench` sets
   // VITE_ENABLE_BENCH=1; public prod builds don't, so Vite constant-folds the
@@ -68,6 +69,20 @@ async function boot(): Promise<void> {
     const { maybeRunBench } = await import('./bench/runner')
     await maybeRunBench(ctx)
   }
+}
+
+// Fade the startup splash once the app is up, but keep it at least this long
+// from launch so the logo and version can actually be read.
+const SPLASH_MIN_MS = 1200
+
+function dismissBootSplash(): void {
+  const el = document.getElementById('boot-splash')
+  if (!el) return
+  const wait = Math.max(0, SPLASH_MIN_MS - performance.now())
+  setTimeout(() => {
+    el.classList.add('boot-splash--out')
+    setTimeout(() => el.remove(), 400)
+  }, wait)
 }
 
 function showLocaleHint(): void {
@@ -96,4 +111,5 @@ function escapeAttr(s: string): string {
 
 void boot().catch((err) => {
   console.error('App failed to initialize:', err)
+  dismissBootSplash()
 })

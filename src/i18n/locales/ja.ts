@@ -2,6 +2,7 @@ import type { Messages } from './en'
 
 const ja: Messages = {
   'home.kicker': 'midee · MIDI ビジュアライザー',
+  'home.close': 'メニューを閉じる',
   'home.title.html': '<em>音符</em>を弾いて、<br/>咲かせよう。',
   'home.subtitle':
     'MIDI ファイルを開いてアニメーションにするか、ライブモードでキーボード・マウス・MIDI コントローラーを使って弾いてみましょう。',

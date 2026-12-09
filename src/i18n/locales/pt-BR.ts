@@ -3,6 +3,7 @@ import type { Messages } from './en'
 const ptBR: Messages = {
   // ── Home / dropzone ─────────────────────────────────────────
   'home.kicker': 'midee · visualizador MIDI',
+  'home.close': 'Fechar menu',
   'home.title.html': 'Toque <em>notas</em>,<br/>veja-as florescer.',
   'home.subtitle':
     'Abra um arquivo MIDI para visualizá-lo, ou toque ao vivo com seu teclado, mouse ou um controlador MIDI.',

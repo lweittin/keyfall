@@ -51,3 +51,6 @@ Other
 > ✅ DONE — midee logo as the app icon.
 
 > ✅ DONE — Signed 1.0 release on GitHub instead of the debug build.
+
+
+> ✅ DONE — Startup splash: midee logo on black with the version; start menu gets an X (closes to the piano roll for free play) and the song library; GitHub fork renamed Keyfall.

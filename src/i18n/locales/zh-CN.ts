@@ -2,6 +2,7 @@ import type { Messages } from './en'
 
 const zhCN: Messages = {
   'home.kicker': 'midee · MIDI 可视化',
+  'home.close': '关闭菜单',
   'home.title.html': '弹奏<em>音符</em>，<br/>看它们盛放。',
   'home.subtitle': '打开 MIDI 文件让它动起来，或直接用键盘、鼠标或 MIDI 控制器实时弹奏。',
   'home.cta.openMidi': '打开 MIDI',

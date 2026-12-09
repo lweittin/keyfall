@@ -341,6 +341,9 @@ export class App {
           void this.loadRecent(recentId)
         }
       },
+      // X on the start menu: put it away and leave the bare piano roll, which
+      // can be played freely. The home button brings it back.
+      () => this.dropzone.hide(),
     )
 
     this.controls = new Controls({
@@ -790,9 +793,9 @@ export class App {
   private handleLiveNoteOn(evt: BusNoteEvent): void {
     if (this.store.state.status === 'exporting') return
     const mode = this.store.state.mode
-    // Live mode is cut from this build: a key pressed on the home screen
-    // does nothing (noteOff ignores home too, so nothing gets stuck).
-    if (mode === 'home') return
+    // At home the keys only play once the start menu is closed (free play);
+    // with the menu up, a stray key does nothing.
+    if (mode === 'home' && !this.dropzone.isHidden) return
     const captures = MODE_CAPTURES_LIVE[mode]
 
     if (!this.firstLiveNoteLogged) {
@@ -825,8 +828,7 @@ export class App {
   }
 
   private handleLiveNoteOff(evt: BusNoteEvent): void {
-    const mode = this.store.state.mode
-    if (mode === 'home') return
+    // Release even if the menu reopened mid-press, so nothing gets stuck.
 
     // Visual key-up always fires — the roll reflects hand motion even while
     // audio keeps ringing under the pedal.
@@ -843,7 +845,7 @@ export class App {
     const pitch = this.renderer.pitchAtClientPoint(e.clientX, e.clientY)
     if (pitch === null) return
 
-    if (this.store.state.mode === 'home') return
+    if (this.store.state.mode === 'home' && !this.dropzone.isHidden) return
     this.primeInteractiveAudio()
     ;(e.target as Element).setPointerCapture?.(e.pointerId)
     e.preventDefault()
@@ -1247,6 +1249,8 @@ export class App {
   // Thin delegators: each flips the store and lets Solid's mode shell run
   // the side effects (onMount in HomeMode/PlayMode/LiveMode/LearnMode).
   private enterHomeMode(): void {
+    // Already home with the menu closed (free play): just bring it back.
+    if (this.store.state.mode === 'home') this.dropzone.show()
     this.store.enterHome()
   }
 
