@@ -22,9 +22,9 @@ import { type Viewport, visibleNoteRange } from './viewport'
 
 const PRACTICE_INACTIVE_ALPHA_SCALE = 0.24
 
-// Black-key notes: the track colour at this brightness. Dark enough to tell
-// apart while falling, light enough to keep the track's hue.
-export const SHARP_SHADE = 0.68
+// Black-key notes: the track colour at this brightness — clearly darker, same
+// hue. (68% proved too subtle on a phone.) The Custom theme picks its own.
+export const SHARP_SHADE = 0.45
 
 export function sharpShade(color: number): number {
   const r = Math.round(((color >> 16) & 0xff) * SHARP_SHADE)
@@ -152,7 +152,7 @@ export class NoteRenderer {
     this.material?.setViewport?.(viewport.config.canvasWidth, viewport.rollHeight)
     this.material?.begin()
     const labels = this.labels.isActive ? this.labels : null
-    labels?.begin()
+    labels?.begin(this.theme.labelColor ?? 0xffffff)
 
     let activeCount = 0
     let sumR = 0,
@@ -171,7 +171,7 @@ export class NoteRenderer {
       if (!visibleTrackIds.has(track.id)) continue
 
       const trackColor = getTrackColor(track, this.theme)
-      const sharpColor = sharpShade(trackColor)
+      const sharpColor = this.theme.sharpColor ?? sharpShade(trackColor)
       const practiceInactive =
         practiceFocusTrackIds !== null && !practiceFocusTrackIds.has(track.id)
 

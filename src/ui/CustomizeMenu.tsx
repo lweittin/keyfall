@@ -3,9 +3,10 @@ import { render } from 'solid-js/web'
 import { LOCALES, type LocaleCode, locale, t } from '../i18n'
 import { LABEL_SCALE_MAX, LABEL_SCALE_MIN } from '../renderer/noteLabels'
 import type { ParticleStyle, ParticleStyleInfo } from '../renderer/particleStyles'
-import { accentCSS, type Theme } from '../renderer/theme'
+import { accentCSS, type CustomColors, customPreview, type Theme } from '../renderer/theme'
 import { TRANSPOSE_LIMIT } from '../store/state'
 import { trackEvent } from '../telemetry'
+import { ColorWheel } from './ColorWheel'
 import { formatTranspose } from './ControlsView'
 import { icons } from './icons'
 import { FEEDBACK_URL, isNarrowViewport } from './utils'
@@ -31,6 +32,8 @@ export interface CustomizeMenuCallbacks {
   onVolume: (v: number) => void
   labelScale: () => number
   onLabelScale: (scale: number) => void
+  customColors: () => CustomColors
+  onCustomColors: (c: CustomColors) => void
 }
 
 interface TriggerProps {
@@ -88,8 +91,49 @@ interface MenuProps {
   onVolume: (v: number) => void
   labelScale: () => number
   onLabelScale: (scale: number) => void
+  customColors: () => CustomColors
+  onCustomColors: (c: CustomColors) => void
   onClose: () => void
   registerEl: (el: HTMLElement) => void
+}
+
+type CustomTarget = keyof CustomColors
+const CUSTOM_TARGETS: readonly CustomTarget[] = ['notes', 'sharps', 'letters']
+
+// Custom theme: pick which colour to edit, then set it on the wheel.
+function CustomColorsEditor(props: {
+  colors: () => CustomColors
+  onChange: (c: CustomColors) => void
+}) {
+  const [target, setTarget] = createSignal<CustomTarget>('notes')
+  return (
+    <div class="customize-custom">
+      <div class="customize-custom-targets">
+        <For each={CUSTOM_TARGETS}>
+          {(key) => (
+            <button
+              type="button"
+              class="customize-custom-target"
+              classList={{ 'customize-custom-target--on': target() === key }}
+              aria-pressed={target() === key}
+              onClick={() => setTarget(key)}
+            >
+              <span
+                class="customize-custom-swatch"
+                aria-hidden="true"
+                style={{ background: `#${props.colors()[key].toString(16).padStart(6, '0')}` }}
+              />
+              {t(`customize.custom.${key}`)}
+            </button>
+          )}
+        </For>
+      </div>
+      <ColorWheel
+        value={() => props.colors()[target()]}
+        onChange={(rgb) => props.onChange({ ...props.colors(), [target()]: rgb })}
+      />
+    </div>
+  )
 }
 
 function MenuView(props: MenuProps) {
@@ -138,7 +182,12 @@ function MenuView(props: MenuProps) {
                       'customize-theme-tile--material': !!theme.noteMaterial,
                       'customize-theme-tile--new': isNew,
                     }}
-                    style={{ '--theme-accent': accentCSS(theme) }}
+                    style={{
+                      '--theme-accent':
+                        theme.id === 'custom'
+                          ? `#${props.customColors().notes.toString(16).padStart(6, '0')}`
+                          : accentCSS(theme),
+                    }}
                     data-material={theme.noteMaterial}
                     type="button"
                     title={theme.name}
@@ -150,7 +199,12 @@ function MenuView(props: MenuProps) {
                     <span
                       class="customize-theme-tile-dot"
                       aria-hidden="true"
-                      style={{ background: theme.preview ?? accentCSS(theme) }}
+                      style={{
+                        background:
+                          theme.id === 'custom'
+                            ? customPreview(props.customColors())
+                            : (theme.preview ?? accentCSS(theme)),
+                      }}
                     />
                     <span class="customize-theme-tile-label">{theme.name}</span>
                     {isNew && (
@@ -163,6 +217,9 @@ function MenuView(props: MenuProps) {
               }}
             </For>
           </div>
+          <Show when={props.themes[props.themeIndex()]?.id === 'custom'}>
+            <CustomColorsEditor colors={props.customColors} onChange={props.onCustomColors} />
+          </Show>
         </div>
 
         <div class="customize-section">
@@ -521,6 +578,8 @@ export class CustomizeMenu {
           onVolume={(v) => callbacks.onVolume(v)}
           labelScale={() => callbacks.labelScale()}
           onLabelScale={(k) => callbacks.onLabelScale(k)}
+          customColors={() => callbacks.customColors()}
+          onCustomColors={(c) => callbacks.onCustomColors(c)}
           onClose={() => this.close(true)}
           registerEl={(el) => {
             this.menu = el

@@ -123,6 +123,7 @@ export class NoteLabelLayer {
   private installing = false
   private fontInstalled = false
   private scale = LABEL_SCALE_DEFAULT
+  private ink = INK
 
   constructor() {
     this.container = new Container()
@@ -192,7 +193,8 @@ export class NoteLabelLayer {
   }
 
   // Start of frame: rewind the pool and step the fade.
-  begin(): void {
+  begin(ink: number = INK): void {
+    this.ink = ink
     this.used = 0
     this.pills.clear()
     const a = this.container.alpha
@@ -240,6 +242,7 @@ export class NoteLabelLayer {
     this.pills.fill({ color: pillColor(color), alpha: PILL_ALPHA * alpha })
 
     label.text = PITCH_CLASS_NAMES[pc]!
+    label.tint = this.ink
     label.alpha = INK_ALPHA * Math.max(alpha, 0.6)
     // +0.5: optical centre of caps sits a hair below the em box's centre.
     label.position.set(x + w / 2, top + pillH / 2 + 0.5)

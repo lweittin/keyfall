@@ -11,7 +11,7 @@ import {
   createLivePerformanceBus,
   type LivePerformanceBus,
 } from './core/performance/LivePerformanceBus'
-import { booleanPersisted, idPersisted, numberPersisted } from './core/persistence'
+import { booleanPersisted, idPersisted, jsonPersisted, numberPersisted } from './core/persistence'
 import { forgetRecent, readRecentMidi, rememberRecent } from './core/recentMidi'
 import { fetchSampleMidi, getSample } from './core/samples'
 import type { AppServices } from './core/services'
@@ -36,7 +36,17 @@ import {
 } from './renderer/noteLabels'
 import { PianoRollRenderer } from './renderer/PianoRollRenderer'
 import { ALL_PARTICLE_STYLES, PARTICLE_STYLES, type ParticleStyle } from './renderer/particleStyles'
-import { ALL_THEMES, accentCSS, THEMES, type Theme, type ThemeId } from './renderer/theme'
+import {
+  ALL_THEMES,
+  accentCSS,
+  applyCustomColors,
+  type CustomColors,
+  DEFAULT_CUSTOM_COLORS,
+  parseCustomColors,
+  THEMES,
+  type Theme,
+  type ThemeId,
+} from './renderer/theme'
 import type { AppMode, AppStore } from './store/state'
 import { watch } from './store/watch'
 import {
@@ -139,6 +149,11 @@ export class App {
   private chordLastSig = ''
   private chordOverlayOn = false
   private noteLabelsOn = false
+  // Custom theme colours (Settings → Custom). Applied to the shared theme
+  // object before the first theme is drawn.
+  private customColorsSig = createSignal(loadCustomColors())
+  private customColors = this.customColorsSig[0]
+  private setCustomColors = this.customColorsSig[1]
   // Reactive so the Settings slider follows it.
   private labelScaleSig = createSignal(clampLabelScale(labelScaleStore.load() / 100))
   private labelScale = this.labelScaleSig[0]
@@ -493,6 +508,16 @@ export class App {
         onVolume: (v) => {
           this.store.setState('volume', v)
           volumeStore.save(Math.round(v * 100))
+        },
+        customColors: () => this.customColors(),
+        onCustomColors: (c) => {
+          this.setCustomColors(c)
+          applyCustomColors(c)
+          customColorsStore.save(c)
+          if (THEMES[this.themeIndex]?.id === 'custom') {
+            this.renderer.refreshThemeColors()
+            this.customizeMenu?.setTheme(this.themeIndex)
+          }
         },
         labelScale: () => this.labelScale(),
         onLabelScale: (k) => {
@@ -1564,6 +1589,16 @@ const chordOverlayStore = booleanPersisted('midee.chordOverlay', true)
 // Note-name labels on the bars default off — a play-along aid, not the
 // default look. Never rename the key.
 const noteLabelsStore = booleanPersisted('midee.noteLabels', false)
+const customColorsStore = jsonPersisted<CustomColors>(
+  'midee.customColors',
+  DEFAULT_CUSTOM_COLORS,
+  parseCustomColors,
+)
+function loadCustomColors(): CustomColors {
+  const c = customColorsStore.load()
+  applyCustomColors(c)
+  return c
+}
 // Note letter size in percent (Settings → Letter size).
 const labelScaleStore = numberPersisted(
   'midee.noteLabelScalePct',

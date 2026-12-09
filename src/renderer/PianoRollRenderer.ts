@@ -422,6 +422,12 @@ export class PianoRollRenderer {
     this.presentFrame()
   }
 
+  // The current theme's colours changed in place (Custom theme editing):
+  // notes read the theme every frame, so a repaint is all it takes.
+  refreshThemeColors(): void {
+    this.presentFrame()
+  }
+
   // Public reads of renderer internals for Learn-mode overlays that compute
   // their own geometry (celebration swell position, target-zone color).
   // Kept narrow — exercises shouldn't need more than these.

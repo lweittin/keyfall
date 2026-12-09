@@ -41,3 +41,6 @@ Other
 > ✅ DONE — color sharps a slightly darker shade so they’re easier to distinguish while they’re falling. 
 
 > ✅ DONE (grip touch-action, one measure per drag, no blur while dragging) — there is a bug with the control menu in both play and learn mode preventing them from being smoothly moved when the grip is touched, it lags and it's very difficult to put the controls where you desire them. (Hint from testing: once the menu is closed, the small icon that replaces it drags smoothly, so the lag is specific to the full menu.)
+
+
+> ✅ DONE — Custom theme sphere in Settings with a colour wheel for note, sharp and letter colours; built-in themes now darken sharps to 45% so they stand out.

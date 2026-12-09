@@ -7218,6 +7218,90 @@ body.canvas-hidden #kbd-resizer {
   }
 }
 
+.customize-custom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.customize-custom-targets {
+  display: flex;
+  gap: 6px;
+}
+.customize-custom-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+.customize-custom-target--on {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.1);
+}
+.customize-custom-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.color-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.color-wheel__disc {
+  position: relative;
+  border-radius: 50%;
+  /* The finger drags the colour, not the menu. */
+  touch-action: none;
+  cursor: crosshair;
+}
+.color-wheel__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #000;
+  pointer-events: none;
+}
+.color-wheel__marker {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.color-wheel__value {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 176px;
+  height: 14px;
+  border-radius: 7px;
+  touch-action: none;
+}
+.color-wheel__value::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgba(0, 0, 0, 0.5);
+}
+.color-wheel__hex {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
 .customize-volume {
   display: flex;
   align-items: center;

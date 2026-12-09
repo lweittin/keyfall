@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PARTICLE_STYLES } from '../renderer/particleStyles'
-import { THEMES } from '../renderer/theme'
+import { DEFAULT_CUSTOM_COLORS, THEMES } from '../renderer/theme'
 import { CustomizeMenu } from './CustomizeMenu'
 
 vi.mock('../telemetry', () => ({ trackEvent: vi.fn() }))
@@ -47,6 +47,8 @@ describe('Appearance panel lifecycle', () => {
       onVolume: vi.fn(),
       labelScale: () => 1.4,
       onLabelScale: vi.fn(),
+      customColors: () => DEFAULT_CUSTOM_COLORS,
+      onCustomColors: vi.fn(),
       onSelectLocale: vi.fn(),
     })
   })
@@ -154,6 +156,8 @@ describe('Settings transpose row', () => {
       onVolume: vi.fn(),
       labelScale: () => 1.4,
       onLabelScale: vi.fn(),
+      customColors: () => DEFAULT_CUSTOM_COLORS,
+      onCustomColors: vi.fn(),
     })
     const btn = (label: string) =>
       panelHost.querySelector<HTMLButtonElement>(`.customize-transpose [aria-label="${label}"]`)!
@@ -199,12 +203,55 @@ describe('Settings transpose row', () => {
       onVolume,
       labelScale: () => 1.4,
       onLabelScale: vi.fn(),
+      customColors: () => DEFAULT_CUSTOM_COLORS,
+      onCustomColors: vi.fn(),
     })
     expect(panelHost.querySelector('.customize-volume-val')!.textContent).toBe('100%')
     const slider = panelHost.querySelector<HTMLInputElement>('.customize-volume input')!
     slider.value = '0.45'
     slider.dispatchEvent(new Event('input', { bubbles: true }))
     expect(onVolume).toHaveBeenCalledWith(0.45)
+    menu.dispose()
+  })
+
+  it('shows the Custom colour editor only for the Custom theme and edits the chosen target', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false })),
+    )
+    const triggerHost = document.createElement('div')
+    const panelHost = document.createElement('div')
+    document.body.append(triggerHost, panelHost)
+    const onCustomColors = vi.fn()
+    const menu = new CustomizeMenu(triggerHost, panelHost, THEMES, PARTICLE_STYLES, {
+      onSelectTheme: vi.fn(),
+      onSelectParticle: vi.fn(),
+      onToggleChord: vi.fn(),
+      onToggleNoteLabels: vi.fn(),
+      onSelectLocale: vi.fn(),
+      transpose: () => 0,
+      canTranspose: () => false,
+      onTranspose: vi.fn(),
+      volume: () => 1,
+      onVolume: vi.fn(),
+      labelScale: () => 1.4,
+      onLabelScale: vi.fn(),
+      customColors: () => DEFAULT_CUSTOM_COLORS,
+      onCustomColors,
+    })
+    expect(panelHost.querySelector('.customize-custom')).toBeNull()
+    menu.setTheme(THEMES.findIndex((th) => th.id === 'custom'))
+    expect(panelHost.querySelector('.customize-custom')).not.toBeNull()
+    const targets = panelHost.querySelectorAll<HTMLButtonElement>('.customize-custom-target')
+    expect(targets).toHaveLength(3)
+    targets[1]!.click() // Sharps
+    const value = panelHost.querySelector<HTMLInputElement>('.color-wheel__value')!
+    value.value = '1'
+    value.dispatchEvent(new Event('input', { bubbles: true }))
+    const sent = onCustomColors.mock.calls[0]![0]
+    expect(sent.notes).toBe(DEFAULT_CUSTOM_COLORS.notes)
+    expect(sent.letters).toBe(DEFAULT_CUSTOM_COLORS.letters)
+    expect(sent.sharps).not.toBe(DEFAULT_CUSTOM_COLORS.sharps)
     menu.dispose()
   })
 

@@ -3,8 +3,12 @@ import { type MidiTrack, TRACK_COLOR_SLOTS } from '../core/midi/types'
 import {
   ALL_THEMES,
   accentCSS,
+  applyCustomColors,
+  customTheme,
+  DEFAULT_CUSTOM_COLORS,
   getTrackColor,
   liveNoteColor,
+  parseCustomColors,
   THEMES,
   type Theme,
   type ThemeId,
@@ -23,6 +27,7 @@ const EXPECTED_THEME_IDS: Record<ThemeId, true> = {
   opal: true,
   'liquid-glass': true,
   'ember-mist': true,
+  custom: true,
 }
 
 const track = (colorIndex: number): MidiTrack => ({
@@ -88,5 +93,32 @@ describe('theme roster', () => {
 
   it.each(THEMES)('$name has exactly TRACK_COLOR_SLOTS track colours', (theme) => {
     expect(theme.trackColors).toHaveLength(TRACK_COLOR_SLOTS)
+  })
+})
+
+describe('custom theme', () => {
+  it('applies picked colours: every track slot, sharps, letters, accent', () => {
+    applyCustomColors({ notes: 0x112233, sharps: 0x445566, letters: 0x778899 })
+    expect(customTheme.trackColors).toHaveLength(TRACK_COLOR_SLOTS)
+    expect(new Set(customTheme.trackColors)).toEqual(new Set([0x112233]))
+    expect(customTheme.sharpColor).toBe(0x445566)
+    expect(customTheme.labelColor).toBe(0x778899)
+    expect(customTheme.accent).toBe(0x112233)
+    applyCustomColors(DEFAULT_CUSTOM_COLORS)
+  })
+
+  it('rejects malformed saved colours', () => {
+    expect(parseCustomColors({ notes: 1, sharps: 2, letters: 3 })).toEqual({
+      notes: 1,
+      sharps: 2,
+      letters: 3,
+    })
+    expect(parseCustomColors({ notes: 'red', sharps: 2, letters: 3 })).toEqual(
+      DEFAULT_CUSTOM_COLORS,
+    )
+    expect(parseCustomColors(null)).toEqual(DEFAULT_CUSTOM_COLORS)
+    expect(parseCustomColors({ notes: 0x1000000, sharps: 0, letters: 0 })).toEqual(
+      DEFAULT_CUSTOM_COLORS,
+    )
   })
 })

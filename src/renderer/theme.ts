@@ -1,10 +1,10 @@
-import type { MidiTrack } from '../core/midi/types'
+import { type MidiTrack, TRACK_COLOR_SLOTS } from '../core/midi/types'
 import { availableVisuals, FOR_LATER_THEME_IDS } from './forLater/visuals'
 import type { NoteMaterialId } from './NoteMaterial'
 import type { ParticleStyle } from './particleStyles'
 
 // Persisted in localStorage (`midee.theme`) — never rename.
-export type ThemeId = 'dark' | 'midnight' | 'neon' | 'sunset' | 'ocean' | NoteMaterialId
+export type ThemeId = 'dark' | 'midnight' | 'neon' | 'sunset' | 'ocean' | 'custom' | NoteMaterialId
 
 export interface Theme {
   id: ThemeId
@@ -15,6 +15,11 @@ export interface Theme {
   // Art direction for the environment and the Appearance material swatch.
   atmosphere?: { horizon: number; light: number }
   preview?: string
+
+  // Custom theme only: explicit colours for black-key notes and the note
+  // letters. Built-in themes derive sharps from the track colour instead.
+  sharpColor?: number
+  labelColor?: number
 
   noteRadius: number
   noteGlowStrength: number
@@ -296,6 +301,58 @@ export const emberMistTheme: Theme = {
   trackColors: [0xedb17b, 0xe0a286, 0xf0c08b, 0xe9b198, 0xe7a775, 0xdfb996, 0xf3c896, 0xe2a78c],
 }
 
+// ── Custom theme ──────────────────────────────────────────────────────────
+// The player picks three colours (Settings → Custom); everything else follows
+// Dark. One shared object, updated in place, so the renderer — which reads
+// the theme every frame — repaints a colour-wheel drag without a rebuild.
+export interface CustomColors {
+  notes: number
+  sharps: number
+  letters: number
+}
+
+export const DEFAULT_CUSTOM_COLORS: CustomColors = {
+  notes: 0x60a5fa,
+  sharps: 0x1e3a8a,
+  letters: 0xffffff,
+}
+
+export const customTheme: Theme = {
+  ...darkTheme,
+  id: 'custom',
+  name: 'Custom',
+  trackColors: [],
+}
+
+export function applyCustomColors(c: CustomColors): void {
+  customTheme.trackColors = Array.from({ length: TRACK_COLOR_SLOTS }, () => c.notes)
+  customTheme.sharpColor = c.sharps
+  customTheme.labelColor = c.letters
+  customTheme.accent = c.notes
+  customTheme.preview = customPreview(c)
+}
+
+const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`
+
+// Sphere for the theme grid: naturals over sharps, letters as a highlight.
+export function customPreview(c: CustomColors): string {
+  return `radial-gradient(circle at 32% 30%, ${hex(c.letters)} 0 12%, transparent 13%), linear-gradient(135deg, ${hex(c.notes)} 0 50%, ${hex(c.sharps)} 50% 100%)`
+}
+
+// Accepts only a well-formed saved value; anything else falls back.
+export function parseCustomColors(raw: unknown): CustomColors {
+  const ok = (v: unknown): v is number =>
+    typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 0xffffff
+  if (raw && typeof raw === 'object') {
+    const r = raw as Record<string, unknown>
+    if (ok(r.notes) && ok(r.sharps) && ok(r.letters))
+      return { notes: r.notes, sharps: r.sharps, letters: r.letters }
+  }
+  return { ...DEFAULT_CUSTOM_COLORS }
+}
+
+applyCustomColors(DEFAULT_CUSTOM_COLORS)
+
 // Historical order is immutable: old localStorage indices migrate through it.
 export const ALL_THEMES: readonly Theme[] = [
   darkTheme,
@@ -309,6 +366,7 @@ export const ALL_THEMES: readonly Theme[] = [
   opalTheme,
   liquidGlassTheme,
   emberMistTheme,
+  customTheme,
 ]
 
 // Every user entry point (menu, cycling, persistence) uses this shipping roster.
