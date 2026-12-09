@@ -1600,8 +1600,9 @@ body.coachmark-open #top-strip.strip--dim {
   display: inline-flex;
   gap: 6px;
   /* Pin the pair to the row's left edge; everything else sits after it.
-     The -8px eats the gap after the drag grip, nudging it under the thumb. */
-  margin: 0 auto 0 -8px;
+     -5px eats most of the 8px gap after the drag grip, leaving 3px of
+     breathing room, so the pair sits at the far left under the thumb. */
+  margin: 0 auto 0 -5px;
   padding: 0;
   border: 0;
   min-width: 0;
