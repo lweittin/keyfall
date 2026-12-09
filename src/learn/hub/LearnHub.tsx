@@ -1,9 +1,7 @@
-import { createMemo, For, Show } from 'solid-js'
 import { t } from '../../i18n'
 import type { ExerciseCategory, ExerciseDescriptor } from '../core/Exercise'
 import type { LearnState } from '../core/LearnState'
 import type { LearnProgressStore } from '../core/progress'
-import { ComingSoonCardView, ExerciseCardView } from '../ui/ExerciseCard'
 import { createMountHandle } from '../ui/mountComponent'
 import { StreakRowView } from '../ui/StreakRow'
 import { CATALOG } from './catalog'
@@ -41,18 +39,6 @@ export interface LearnHubOptions {
   // Play-Along, so the hub doesn't need a separate sample handler anymore.
   onOpenFilePicker: () => void
 }
-
-// Catalog ordering. Play-along is the Hero up top so it's NOT repeated in
-// Explore. Ear-training (intervals) leads the rest — it's the only fully
-// implemented secondary exercise; sight-read/theory/etc. fall in below as
-// "coming soon" cards.
-const CATEGORY_ORDER: ExerciseCategory[] = [
-  'ear-training',
-  'sight-reading',
-  'theory',
-  'technique',
-  'reflection',
-]
 
 const CATEGORY_ICON: Record<ExerciseCategory, string> = {
   'play-along':
@@ -127,47 +113,6 @@ function Hero(props: LearnHubOptions) {
   )
 }
 
-function Grid(props: { launchExercise: (d: ExerciseDescriptor) => void }) {
-  const byCategory = createMemo(() => {
-    const map = new Map<ExerciseCategory, ExerciseDescriptor[]>()
-    for (const d of CATALOG) {
-      const list = map.get(d.category) ?? []
-      list.push(d)
-      map.set(d.category, list)
-    }
-    return map
-  })
-  return (
-    <For each={CATEGORY_ORDER}>
-      {(cat) => {
-        const list = byCategory().get(cat) ?? []
-        return (
-          <Show
-            when={list.length > 0}
-            fallback={
-              <ComingSoonCardView
-                category={cat}
-                label={categoryLabel(cat)}
-                icon={CATEGORY_ICON[cat]}
-              />
-            }
-          >
-            <For each={list}>
-              {(descriptor) => (
-                <ExerciseCardView
-                  descriptor={descriptor}
-                  icon={CATEGORY_ICON[descriptor.category]}
-                  onLaunch={(d) => props.launchExercise(d)}
-                />
-              )}
-            </For>
-          </Show>
-        )
-      }}
-    </For>
-  )
-}
-
 function LearnHubView(props: LearnHubOptions) {
   return (
     <div class="learn-hub">
@@ -181,10 +126,6 @@ function LearnHubView(props: LearnHubOptions) {
         <div class="learn-hub__inner">
           <div class="learn-hub__hero">
             <Hero {...props} />
-          </div>
-          <div class="learn-hub__grid-label">{t('learn.hub.explore')}</div>
-          <div class="learn-hub__grid">
-            <Grid launchExercise={props.launchExercise} />
           </div>
         </div>
       </div>

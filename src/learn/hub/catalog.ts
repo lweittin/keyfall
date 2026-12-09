@@ -1,5 +1,4 @@
 import type { ExerciseDescriptor } from '../core/Exercise'
-import { intervalsDescriptor } from '../exercises/intervals'
 import { playAlongDescriptor } from '../exercises/play-along'
 
 // Registry of every exercise the hub knows about. Exercises register here so
@@ -11,7 +10,6 @@ import { playAlongDescriptor } from '../exercises/play-along'
 // over this array and lets exercises live in self-contained folders.
 export const CATALOG: ExerciseDescriptor[] = [
   playAlongDescriptor,
-  intervalsDescriptor,
 ]
 
 export function findExercise(id: string): ExerciseDescriptor | undefined {
