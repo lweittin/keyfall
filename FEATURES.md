@@ -24,7 +24,7 @@ Learning Tab
 
 > ✅ DONE (tap A / tap B, labelled markers, Wait holds at loop start) — loop function is very janky, I could not get the track to loop correctly. The ui is confusing and there is not a clear indicator which little tab is for the beginning of the loop and which one is for the end.
 
->make the main menu for learn and play mode more mobile friendly, all ui elements should fit within the confines of the screen. 
+> ✅ DONE (home/splash card fits short landscape screens; Learn/Play checked) — make the main menu for learn and play mode more mobile friendly, all ui elements should fit within the confines of the screen. 
 
 Play mode
 

@@ -7177,6 +7177,96 @@ body.canvas-hidden #kbd-resizer {
   }
 }
 
+/* ─── Short screens (a phone held sideways) ──────────────────────── */
+/* Every other home rule keys off width, so on a ~360-410px-tall landscape
+   phone the stacked card (title, CTAs, sample row, links) ran past both
+   edges of a layer that cannot scroll. Here the card goes two-column —
+   text and actions left, samples right — at tighter sizes, and as a last
+   resort scrolls inside the viewport instead of spilling off it. */
+@media (max-height: 520px) {
+  /* Room for the top strip (14px offset + 54px tall), which sits under this
+     layer — the card must not cover the mode switch or Settings. */
+  #dropzone {
+    --home-top: calc(74px + env(safe-area-inset-top));
+    padding: var(--home-top) 8px 8px;
+  }
+  .home-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "kicker  samples"
+      "title   samples"
+      "sub     samples"
+      "actions samples"
+      "foot    samples"
+      "meta    samples";
+    grid-template-rows: auto auto auto auto auto 1fr;
+    column-gap: 22px;
+    row-gap: 8px;
+    align-items: start;
+    width: min(900px, calc(100vw - 16px));
+    max-height: calc(100dvh - var(--home-top) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 20px;
+    border-radius: 20px;
+  }
+  .home-kicker {
+    grid-area: kicker;
+  }
+  .home-title {
+    grid-area: title;
+    font-size: clamp(24px, 7vh, 32px);
+    line-height: 1.05;
+  }
+  .home-sub {
+    grid-area: sub;
+    font-size: 13px;
+    margin-top: 0;
+  }
+  .home-actions {
+    grid-area: actions;
+  }
+  .home-samples {
+    grid-area: samples;
+    align-self: center;
+    margin-top: 0;
+  }
+  .home-footnotes {
+    grid-area: foot;
+    margin-top: 0;
+  }
+  .home-meta-links {
+    grid-area: meta;
+    align-self: end;
+    margin-top: 0;
+  }
+  .samples-grid {
+    gap: 8px;
+  }
+  .sample-card {
+    padding: 9px 10px 8px;
+  }
+  .sample-card-viz {
+    height: 38px;
+  }
+  /* Extra .home-actions: outranks the touch sizes declared further down. */
+  #dropzone.dropzone--touch .home-actions .home-primary-btn {
+    min-height: 44px;
+  }
+  #dropzone.dropzone--touch .home-actions .home-secondary-btn {
+    min-height: 42px;
+  }
+}
+
+/* Very short (small phones sideways): drop the subtitle, the one part that
+   is pure description. */
+@media (max-height: 380px) {
+  .home-sub {
+    display: none;
+  }
+}
+
 /* ─── .dropzone--touch — touch-primary CTA copy ──────────────────── */
 /* When this class is on the root dropzone element, the drag-drop copy
    is irrelevant (no files to drag on a phone). We hide it and let the
