@@ -1,6 +1,6 @@
 Feature Removal
 
->Live tab, UI menu option for midi controller and export. These features should be replaced with a gear symbol that provides access to a settings menu for general options. (Display note toggle, Language, Chord read out toggle, transpose etc..)
+> ✅ DONE — Live tab, UI menu option for midi controller and export. These features should be replaced with a gear symbol that provides access to a settings menu for general options. (Display note toggle, Language, Chord read out toggle, transpose etc..)
 
 >telemetry and whatnot
 
