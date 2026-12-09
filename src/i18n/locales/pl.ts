@@ -9,7 +9,7 @@ import type { Messages } from './en'
 type PolishPluralKey = `tracks.notes.${'few' | 'many'}` | `postSession.stats.${'few' | 'many'}`
 
 const pl: Messages & Record<PolishPluralKey, string> = {
-  'home.kicker': 'midee · wizualizator MIDI',
+  'home.kicker': 'Keyfall · wizualizator MIDI',
   'home.close': 'Zamknij menu',
   'home.title.html': 'Graj <em>nuty</em>,<br/>patrz, jak rozkwitają.',
   'home.subtitle':
@@ -36,7 +36,7 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'home.metaLink.github': 'Kod na GitHubie',
   'home.metaLink.discord': 'Dołącz do społeczności na Discordzie',
   'home.metaLinks.aria': 'Linki midee',
-  'home.aria': 'Strona główna midee',
+  'home.aria': 'Strona główna Keyfall',
 
   'topStrip.home': 'Start',
   'topStrip.modePlay': 'Odtwórz plik MIDI',
@@ -258,10 +258,10 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'modeError.title': 'Coś poszło nie tak',
   'modeError.retry': 'Spróbuj ponownie',
 
-  'doc.title.home': 'midee - Darmowy odtwarzacz MIDI online i alternatywa dla Synthesia',
+  'doc.title.home': 'Keyfall - Darmowy odtwarzacz MIDI online i alternatywa dla Synthesia',
   'a11y.skipToMain': 'Przejdź do głównej treści',
-  'doc.title.live': 'midee · na żywo',
-  'doc.title.learn': 'midee · nauka',
+  'doc.title.live': 'Keyfall · na żywo',
+  'doc.title.learn': 'Keyfall · nauka',
 
   'learn.hub.recommended': 'Polecane',
   'learn.hub.uploadMidi': 'Wgraj MIDI',
@@ -500,8 +500,8 @@ const pl: Messages & Record<PolishPluralKey, string> = {
   'postSession.stats.other': '{duration} · {count} nuty',
 
   'toast.export.ready': '{filename} gotowe',
-  'toast.session.saved': 'midee-session.mid · {seconds} s',
-  'toast.loop.saved': 'midee-loop.mid',
+  'toast.session.saved': 'keyfall-session.mid · {seconds} s',
+  'toast.loop.saved': 'keyfall-loop.mid',
   'toast.recording.empty': 'Nic nie nagrano - zagraj kilka nut przy włączonym nagrywaniu.',
   'toast.updated': 'Zaktualizowano do najnowszej wersji',
 

@@ -2,7 +2,7 @@ import type { Messages } from './en'
 
 const ptBR: Messages = {
   // ── Home / dropzone ─────────────────────────────────────────
-  'home.kicker': 'midee · visualizador MIDI',
+  'home.kicker': 'Keyfall · visualizador MIDI',
   'home.close': 'Fechar menu',
   'home.title.html': 'Toque <em>notas</em>,<br/>veja-as florescer.',
   'home.subtitle':
@@ -29,7 +29,7 @@ const ptBR: Messages = {
   'home.metaLink.github': 'Código no GitHub',
   'home.metaLink.discord': 'Entre na comunidade do Discord',
   'home.metaLinks.aria': 'links do midee',
-  'home.aria': 'início do midee',
+  'home.aria': 'início do Keyfall',
 
   // ── Top strip (primary nav) ─────────────────────────────────
   'topStrip.home': 'Início',
@@ -261,10 +261,10 @@ const ptBR: Messages = {
   'modeError.retry': 'Tentar novamente',
 
   // ── Document title ──────────────────────────────────────────
-  'doc.title.home': 'midee - Player MIDI online gratuito e alternativa ao Synthesia',
+  'doc.title.home': 'Keyfall - Player MIDI online gratuito e alternativa ao Synthesia',
   'a11y.skipToMain': 'Pular para o conteúdo principal',
-  'doc.title.live': 'midee · ao vivo',
-  'doc.title.learn': 'midee · aprender',
+  'doc.title.live': 'Keyfall · ao vivo',
+  'doc.title.learn': 'Keyfall · aprender',
 
   // ── Learn hub ───────────────────────────────────────────────
   'learn.hub.recommended': 'Recomendado',
@@ -507,8 +507,8 @@ const ptBR: Messages = {
 
   // ── Toasts / confirmations ─────────────────────────────────
   'toast.export.ready': '{filename} pronto',
-  'toast.session.saved': 'midee-session.mid · {seconds}s',
-  'toast.loop.saved': 'midee-loop.mid',
+  'toast.session.saved': 'keyfall-session.mid · {seconds}s',
+  'toast.loop.saved': 'keyfall-loop.mid',
   'toast.recording.empty': 'Nada gravado - toque algumas notas com o Gravar ativo.',
   'toast.updated': 'Atualizado para a versão mais recente',
 

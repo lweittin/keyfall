@@ -42,7 +42,7 @@ describe('HomeMode', () => {
 
   it('sets the document title to the home title', () => {
     renderWithApp(() => <HomeMode />)
-    expect(document.title).toBe('midee - Free Online MIDI Player & Synthesia Alternative')
+    expect(document.title).toBe('Keyfall - Free Online MIDI Player & Synthesia Alternative')
   })
   it('updates the descriptive title when the home locale changes', async () => {
     renderWithApp(() => <HomeMode />)

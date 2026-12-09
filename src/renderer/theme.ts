@@ -1,3 +1,4 @@
+import { hsvToRgb, rgbToHsv } from '../core/color'
 import { type MidiTrack, TRACK_COLOR_SLOTS } from '../core/midi/types'
 import { availableVisuals, FOR_LATER_THEME_IDS } from './forLater/visuals'
 import type { NoteMaterialId } from './NoteMaterial'
@@ -18,7 +19,8 @@ export interface Theme {
 
   // Custom theme only: explicit colours for black-key notes and the note
   // letters. Built-in themes derive sharps from the track colour instead.
-  sharpColor?: number
+  // Per track slot, parallel to trackColors.
+  sharpColors?: number[]
   labelColor?: number
 
   noteRadius: number
@@ -324,9 +326,37 @@ export const customTheme: Theme = {
   trackColors: [],
 }
 
+// Hue steps for track slots 1–8: the first three split the wheel evenly, the
+// rest land halfway between, so neighbouring tracks never look alike.
+export const CUSTOM_HUE_STEPS = [0, 120, 240, 60, 180, 300, 30, 210] as const
+
+// Track 1 is the picked Notes colour; every other track turns it round the
+// wheel. Each track's sharp keeps the picked Sharps colour's brightness and
+// vividness and its hue offset from Notes, so the darkening reads the same
+// on every track.
+export function customTrackColors(c: CustomColors): { notes: number[]; sharps: number[] } {
+  const n = rgbToHsv(c.notes)
+  const s = rgbToHsv(c.sharps)
+  // A grey/black Sharps pick has no meaningful hue: follow the track's.
+  const sharpHueOffset = s.s < 0.05 ? 0 : s.h - n.h
+  const notes: number[] = []
+  const sharps: number[] = []
+  for (let i = 0; i < TRACK_COLOR_SLOTS; i++) {
+    const step = CUSTOM_HUE_STEPS[i % CUSTOM_HUE_STEPS.length]!
+    notes.push(i === 0 ? c.notes : hsvToRgb({ ...n, h: (n.h + step) % 360 }))
+    sharps.push(
+      i === 0
+        ? c.sharps
+        : hsvToRgb({ h: (((n.h + step + sharpHueOffset) % 360) + 360) % 360, s: s.s, v: s.v }),
+    )
+  }
+  return { notes, sharps }
+}
+
 export function applyCustomColors(c: CustomColors): void {
-  customTheme.trackColors = Array.from({ length: TRACK_COLOR_SLOTS }, () => c.notes)
-  customTheme.sharpColor = c.sharps
+  const derived = customTrackColors(c)
+  customTheme.trackColors = derived.notes
+  customTheme.sharpColors = derived.sharps
   customTheme.labelColor = c.letters
   customTheme.accent = c.notes
   customTheme.preview = customPreview(c)
@@ -334,9 +364,11 @@ export function applyCustomColors(c: CustomColors): void {
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`
 
-// Sphere for the theme grid: naturals over sharps, letters as a highlight.
+// Sphere for the theme grid: the first three track colours as slices, the
+// letter colour as a highlight.
 export function customPreview(c: CustomColors): string {
-  return `radial-gradient(circle at 32% 30%, ${hex(c.letters)} 0 12%, transparent 13%), linear-gradient(135deg, ${hex(c.notes)} 0 50%, ${hex(c.sharps)} 50% 100%)`
+  const [a, b, d] = customTrackColors(c).notes.map(hex)
+  return `radial-gradient(circle at 32% 30%, ${hex(c.letters)} 0 12%, transparent 13%), conic-gradient(${a} 0 33.3%, ${b} 33.3% 66.6%, ${d} 66.6% 100%)`
 }
 
 // Accepts only a well-formed saved value; anything else falls back.

@@ -1,7 +1,7 @@
 import type { Messages } from './en'
 
 const ja: Messages = {
-  'home.kicker': 'midee · MIDI ビジュアライザー',
+  'home.kicker': 'Keyfall · MIDI ビジュアライザー',
   'home.close': 'メニューを閉じる',
   'home.title.html': '<em>音符</em>を弾いて、<br/>咲かせよう。',
   'home.subtitle':
@@ -28,7 +28,7 @@ const ja: Messages = {
   'home.metaLink.github': 'GitHub でソースを見る',
   'home.metaLink.discord': 'Discord コミュニティに参加',
   'home.metaLinks.aria': 'midee のリンク',
-  'home.aria': 'midee ホーム',
+  'home.aria': 'Keyfall ホーム',
 
   'topStrip.home': 'ホーム',
   'topStrip.modePlay': 'MIDI ファイルを再生',
@@ -251,10 +251,10 @@ const ja: Messages = {
   'modeError.title': '問題が発生しました',
   'modeError.retry': 'もう一度試す',
 
-  'doc.title.home': 'midee - 無料オンライン MIDI プレーヤー・Synthesia の代替',
+  'doc.title.home': 'Keyfall - 無料オンライン MIDI プレーヤー・Synthesia の代替',
   'a11y.skipToMain': 'メインコンテンツへ移動',
-  'doc.title.live': 'midee · ライブ',
-  'doc.title.learn': 'midee · 学習',
+  'doc.title.live': 'Keyfall · ライブ',
+  'doc.title.learn': 'Keyfall · 学習',
 
   'learn.hub.recommended': 'おすすめ',
   'learn.hub.uploadMidi': 'MIDI をアップロード',
@@ -488,8 +488,8 @@ const ja: Messages = {
   'postSession.stats.other': '{duration} · {count} 音符',
 
   'toast.export.ready': '{filename} の準備ができました',
-  'toast.session.saved': 'midee-session.mid · {seconds}s',
-  'toast.loop.saved': 'midee-loop.mid',
+  'toast.session.saved': 'keyfall-session.mid · {seconds}s',
+  'toast.loop.saved': 'keyfall-loop.mid',
   'toast.recording.empty': '何も録音されていません。録音をオンにして音を弾いてみてください。',
   'toast.updated': '最新バージョンに更新しました',
 

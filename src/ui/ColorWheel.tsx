@@ -1,40 +1,12 @@
 import { createEffect, createSignal, onMount } from 'solid-js'
+import { type Hsv, hsvToRgb, rgbToHsv } from '../core/color'
 import { t } from '../i18n'
+
+export { type Hsv, hsvToRgb, rgbToHsv }
 
 // HSV colour wheel: hue around the ring, saturation from centre to edge, and a
 // brightness slider underneath — the picker most paint programs use. Drawn
 // once into a canvas at full brightness; dragging only moves the marker.
-
-export interface Hsv {
-  h: number // 0–360
-  s: number // 0–1
-  v: number // 0–1
-}
-
-export function hsvToRgb({ h, s, v }: Hsv): number {
-  const f = (n: number) => {
-    const k = (n + h / 60) % 6
-    return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255)
-  }
-  return (f(5) << 16) | (f(3) << 8) | f(1)
-}
-
-export function rgbToHsv(rgb: number): Hsv {
-  const r = ((rgb >> 16) & 0xff) / 255
-  const g = ((rgb >> 8) & 0xff) / 255
-  const b = (rgb & 0xff) / 255
-  const max = Math.max(r, g, b)
-  const d = max - Math.min(r, g, b)
-  let h = 0
-  if (d > 0) {
-    if (max === r) h = ((g - b) / d) % 6
-    else if (max === g) h = (b - r) / d + 2
-    else h = (r - g) / d + 4
-    h *= 60
-    if (h < 0) h += 360
-  }
-  return { h, s: max === 0 ? 0 : d / max, v: max }
-}
 
 // Point on the wheel (relative to its centre, radius-normalised) → hue + sat.
 export function pointToHueSat(dx: number, dy: number): { h: number; s: number } {

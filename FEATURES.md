@@ -54,3 +54,6 @@ Other
 
 
 > ✅ DONE — Startup splash: midee logo on black with the version; start menu gets an X (closes to the piano roll for free play) and the song library; GitHub fork renamed Keyfall.
+
+
+> ✅ DONE — Custom theme: every track gets its own colour (track 1 = your pick, the rest step round the colour wheel; sharps darken the same way). App renamed Keyfall wherever it shows.

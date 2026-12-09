@@ -19,7 +19,7 @@ export const en = {
   // translator-controlled (French/Spanish/Portuguese put the emphasised
   // noun in different positions). No user-controlled interpolation, so no
   // XSS risk.
-  'home.kicker': 'midee · MIDI visualizer',
+  'home.kicker': 'Keyfall · MIDI visualizer',
   'home.close': 'Close menu',
   'home.title.html': 'Play <em>notes</em>,<br/>see them bloom.',
   'home.subtitle':
@@ -46,7 +46,7 @@ export const en = {
   'home.metaLink.github': 'Source on GitHub',
   'home.metaLink.discord': 'Join the Discord community',
   'home.metaLinks.aria': 'midee links',
-  'home.aria': 'midee home',
+  'home.aria': 'Keyfall home',
 
   // ── Top strip (primary nav) ─────────────────────────────────
   'topStrip.home': 'Home',
@@ -282,10 +282,10 @@ export const en = {
   'modeError.retry': 'Try again',
 
   // ── Document title (browser tab) ───────────────────────────
-  'doc.title.home': 'midee - Free Online MIDI Player & Synthesia Alternative',
+  'doc.title.home': 'Keyfall - Free Online MIDI Player & Synthesia Alternative',
   'a11y.skipToMain': 'Skip to main content',
-  'doc.title.live': 'midee · live',
-  'doc.title.learn': 'midee · learn',
+  'doc.title.live': 'Keyfall · live',
+  'doc.title.learn': 'Keyfall · learn',
 
   // ── Learn hub ───────────────────────────────────────────────
   'learn.hub.recommended': 'Recommended',
@@ -539,8 +539,8 @@ export const en = {
 
   // ── Toasts / confirmations ─────────────────────────────────
   'toast.export.ready': '{filename} ready',
-  'toast.session.saved': 'midee-session.mid · {seconds}s',
-  'toast.loop.saved': 'midee-loop.mid',
+  'toast.session.saved': 'keyfall-session.mid · {seconds}s',
+  'toast.loop.saved': 'keyfall-loop.mid',
   'toast.recording.empty': 'Nothing recorded - play a few notes while Record is on.',
   'toast.updated': 'Updated to the latest version',
 

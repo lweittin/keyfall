@@ -171,7 +171,10 @@ export class NoteRenderer {
       if (!visibleTrackIds.has(track.id)) continue
 
       const trackColor = getTrackColor(track, this.theme)
-      const sharpColor = this.theme.sharpColor ?? sharpShade(trackColor)
+      const sharps = this.theme.sharpColors
+      const sharpColor = sharps
+        ? (sharps[track.colorIndex % sharps.length] ?? sharpShade(trackColor))
+        : sharpShade(trackColor)
       const practiceInactive =
         practiceFocusTrackIds !== null && !practiceFocusTrackIds.has(track.id)
 

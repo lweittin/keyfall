@@ -1,7 +1,7 @@
 import type { Messages } from './en'
 
 const zhCN: Messages = {
-  'home.kicker': 'midee · MIDI 可视化',
+  'home.kicker': 'Keyfall · MIDI 可视化',
   'home.close': '关闭菜单',
   'home.title.html': '弹奏<em>音符</em>，<br/>看它们盛放。',
   'home.subtitle': '打开 MIDI 文件让它动起来，或直接用键盘、鼠标或 MIDI 控制器实时弹奏。',
@@ -27,7 +27,7 @@ const zhCN: Messages = {
   'home.metaLink.github': 'GitHub 源码',
   'home.metaLink.discord': '加入 Discord 社区',
   'home.metaLinks.aria': 'midee 链接',
-  'home.aria': 'midee 首页',
+  'home.aria': 'Keyfall 首页',
 
   'topStrip.home': '首页',
   'topStrip.modePlay': '播放 MIDI 文件',
@@ -243,10 +243,10 @@ const zhCN: Messages = {
   'modeError.title': '出了点问题',
   'modeError.retry': '重试',
 
-  'doc.title.home': 'midee - 免费在线 MIDI 播放器与 Synthesia 替代品',
+  'doc.title.home': 'Keyfall - 免费在线 MIDI 播放器与 Synthesia 替代品',
   'a11y.skipToMain': '跳转到主要内容',
-  'doc.title.live': 'midee · 实时弹奏',
-  'doc.title.learn': 'midee · 学习',
+  'doc.title.live': 'Keyfall · 实时弹奏',
+  'doc.title.learn': 'Keyfall · 学习',
 
   'learn.hub.recommended': '推荐',
   'learn.hub.uploadMidi': '上传 MIDI',
@@ -478,8 +478,8 @@ const zhCN: Messages = {
   'postSession.stats.other': '{duration} · {count} 个音符',
 
   'toast.export.ready': '{filename} 已准备好',
-  'toast.session.saved': 'midee-session.mid · {seconds}s',
-  'toast.loop.saved': 'midee-loop.mid',
+  'toast.session.saved': 'keyfall-session.mid · {seconds}s',
+  'toast.loop.saved': 'keyfall-loop.mid',
   'toast.recording.empty': '还没有录到内容，请在录制开启时弹几个音符。',
   'toast.updated': '已更新到最新版本',
 

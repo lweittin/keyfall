@@ -1309,10 +1309,10 @@ export class App {
       const bytes = await encodeCapturedEvents(pending.events, {
         bpm: this.metronomeBpm(),
         closeOrphansAt: pending.duration,
-        midiName: 'midee session',
+        midiName: 'Keyfall session',
         trackName: 'Live performance',
       })
-      triggerMidiDownload(bytes, 'midee-session.mid')
+      triggerMidiDownload(bytes, 'keyfall-session.mid')
       this.showSuccess(`↓ ${t('toast.session.saved', { seconds: Math.round(pending.duration) })}`)
       this.pendingSession = null
       return
@@ -1354,10 +1354,10 @@ export class App {
     const bytes = await encodeCapturedEvents(snap.events, {
       bpm: this.metronomeBpm(),
       closeOrphansAt: snap.duration,
-      midiName: 'midee loop',
+      midiName: 'Keyfall loop',
       trackName: 'Loop',
     })
-    triggerMidiDownload(bytes, 'midee-loop.mid')
+    triggerMidiDownload(bytes, 'keyfall-loop.mid')
     this.showSuccess(`↓ ${t('toast.loop.saved')}`)
     track('loop_saved', {
       duration_s: Math.round(snap.duration),

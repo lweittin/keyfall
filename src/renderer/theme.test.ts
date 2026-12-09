@@ -5,6 +5,7 @@ import {
   accentCSS,
   applyCustomColors,
   customTheme,
+  customTrackColors,
   DEFAULT_CUSTOM_COLORS,
   getTrackColor,
   liveNoteColor,
@@ -100,8 +101,8 @@ describe('custom theme', () => {
   it('applies picked colours: every track slot, sharps, letters, accent', () => {
     applyCustomColors({ notes: 0x112233, sharps: 0x445566, letters: 0x778899 })
     expect(customTheme.trackColors).toHaveLength(TRACK_COLOR_SLOTS)
-    expect(new Set(customTheme.trackColors)).toEqual(new Set([0x112233]))
-    expect(customTheme.sharpColor).toBe(0x445566)
+    expect(customTheme.trackColors[0]).toBe(0x112233)
+    expect(customTheme.sharpColors?.[0]).toBe(0x445566)
     expect(customTheme.labelColor).toBe(0x778899)
     expect(customTheme.accent).toBe(0x112233)
     applyCustomColors(DEFAULT_CUSTOM_COLORS)
@@ -120,5 +121,32 @@ describe('custom theme', () => {
     expect(parseCustomColors({ notes: 0x1000000, sharps: 0, letters: 0 })).toEqual(
       DEFAULT_CUSTOM_COLORS,
     )
+  })
+})
+
+describe('custom track palette', () => {
+  it('gives every track slot its own colour, track 1 being the pick', () => {
+    const { notes, sharps } = customTrackColors({
+      notes: 0xff0000,
+      sharps: 0x730000,
+      letters: 0xffffff,
+    })
+    expect(notes[0]).toBe(0xff0000)
+    expect(notes[1]).toBe(0x00ff00) // +120°
+    expect(notes[2]).toBe(0x0000ff) // +240°
+    expect(new Set(notes).size).toBe(TRACK_COLOR_SLOTS)
+    expect(sharps).toHaveLength(TRACK_COLOR_SLOTS)
+    expect(new Set(sharps).size).toBe(TRACK_COLOR_SLOTS)
+  })
+
+  it("darkens each track's sharps the way the picked Sharps darkens Notes", () => {
+    const { sharps } = customTrackColors({ notes: 0xff0000, sharps: 0x730000, letters: 0 })
+    expect(sharps[0]).toBe(0x730000)
+    expect(sharps[1]).toBe(0x007300) // same brightness, track 2's hue
+  })
+
+  it('keeps grey sharps grey on every track', () => {
+    const { sharps } = customTrackColors({ notes: 0xff0000, sharps: 0x404040, letters: 0 })
+    expect(new Set(sharps)).toEqual(new Set([0x404040]))
   })
 })

@@ -8,7 +8,7 @@
   <style>
     .skip-link:not(:focus) { position: fixed; top: 0; transform: translateY(-200%); }
   </style>
-  <title>midee - Free Online MIDI Player & Synthesia Alternative</title>
+  <title>Keyfall - Free Online MIDI Player & Synthesia Alternative</title>
   <meta name="description"
     content="Open any MIDI file in your browser. Play it, visualize falling notes, practice with Learn mode, jam with a MIDI controller, loop ideas, and export MP4." />
   <meta name="theme-color" content="#06060e" />
@@ -21,8 +21,8 @@
   <!-- iOS / PWA behavior -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="midee" />
-  <meta name="application-name" content="midee" />
+  <meta name="apple-mobile-web-app-title" content="Keyfall" />
+  <meta name="application-name" content="Keyfall" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
 
@@ -114,6 +114,7 @@
       #boot-splash svg { width: 96px; height: 96px; }
       #boot-splash .boot-splash-name { color: #f4f4f8; font-size: 22px; font-weight: 600; letter-spacing: 0.02em; }
       #boot-splash .boot-splash-version { color: rgba(255,255,255,0.45); font-size: 13px; font-variant-numeric: tabular-nums; }
+      #boot-splash .boot-splash-credit { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); color: rgba(255,255,255,0.28); font-size: 11px; }
     </style>
     <svg viewBox="5 6 22 22" xmlns="http://www.w3.org/2000/svg">
       <rect x="5"    y="11" width="4" height="14" rx="1" fill="#f97316"/>
@@ -121,8 +122,9 @@
     <rect x="20"   y="10" width="4" height="12" rx="1" fill="#f97316" opacity="0.65"/>
     <rect x="5"    y="26" width="22" height="1.5" rx="0.75" fill="#f97316" opacity="0.4"/>
     </svg>
-    <div class="boot-splash-name">midee</div>
+    <div class="boot-splash-name">Keyfall</div>
     <div class="boot-splash-version">v%APP_VERSION%</div>
+    <div class="boot-splash-credit">based on midee</div>
   </div>
   <a class="skip-link" href="#app">Skip to main content</a>
   <main id="app" tabindex="-1">
