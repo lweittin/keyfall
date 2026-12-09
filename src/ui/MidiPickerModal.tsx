@@ -8,6 +8,7 @@ import { createSignal, onCleanup, onMount } from 'solid-js'
 import { Portal, render } from 'solid-js/web'
 import { t } from '../i18n'
 import { icons } from './icons'
+import { LibraryList } from './LibraryList'
 import { type GridContents, SamplesGrid } from './SamplesGrid'
 
 interface OpenOpts {
@@ -49,14 +50,19 @@ function MidiPickerView(props: ViewProps) {
   // animate (a `<Show>` would just mount/unmount with no animation). The flip
   // side is that recents go stale between opens — hence the refresh hook.
   let samples: SamplesGrid | null = null
+  let refreshLibrary: (() => void) | null = null
   onMount(() => {
     samples = new SamplesGrid({
+      includeRecents: false,
       onSelectSample: (id) => props.onSample(id),
       onSelectRecent: (id) => props.onRecent(id),
       onContents: setGridContents,
     })
     samplesHost.appendChild(samples.root)
-    props.registerRefreshGrid(() => samples?.refresh())
+    props.registerRefreshGrid(() => {
+      samples?.refresh()
+      refreshLibrary?.()
+    })
   })
   onCleanup(() => {
     samples?.dispose()
@@ -131,6 +137,13 @@ function MidiPickerView(props: ViewProps) {
             <span class="midi-picker-drop-title">{t('midiPicker.dropTitle')}</span>
             <span class="midi-picker-drop-sub">{t('midiPicker.dropSub')}</span>
           </button>
+
+          <LibraryList
+            onSelect={(id) => props.onRecent(id)}
+            registerRefresh={(fn) => {
+              refreshLibrary = fn
+            }}
+          />
 
           <section class="midi-picker-samples">
             <div class="midi-picker-section-label">{sectionLabel(gridContents())}</div>

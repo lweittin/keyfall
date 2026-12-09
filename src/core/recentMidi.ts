@@ -23,10 +23,10 @@ import { parseMidiFile } from './midi/parser'
 import type { MidiFile } from './midi/types'
 import { computeSparkline } from './samples'
 
-// How many entries survive; older ones are dropped on the next write. Deeper
-// than the row can show on purpose — dismissing a card promotes the next one
-// instead of leaving a hole, and the depth costs nothing until it's needed.
-export const MAX_RECENTS = 5
+// How many entries survive; older ones are dropped on the next write. This is
+// the player's song library (the open-MIDI screen lists every entry), so it is
+// deep: a typical .mid is tens of KB, so 500 of them is a few MB at most.
+export const MAX_RECENTS = 500
 
 /** Bars in the stored sparkline — must match the card renderer's bar count. */
 export const SPARKLINE_BINS = 32
@@ -198,7 +198,19 @@ export async function rememberRecent(file: File, midi: MidiFile): Promise<void> 
 export async function readRecentMidi(id: string): Promise<MidiFile | null> {
   const record = await withStore<unknown>('readonly', (s) => s.get(id))
   if (!isValidRecord(record)) return null
-  return parseMidiFile(record.bytes, record.displayName)
+  const midi = await parseMidiFile(record.bytes, record.displayName)
+  // Opening a song from the library moves it back to the top.
+  await withStore('readwrite', (s) => s.put({ ...record, addedAt: Date.now() }))
+  return midi
+}
+
+/** Change the name the library shows. Never rejects; a blank name is ignored. */
+export async function renameRecent(id: string, name: string): Promise<void> {
+  const trimmed = name.trim()
+  if (!trimmed) return
+  const record = await withStore<unknown>('readonly', (s) => s.get(id))
+  if (!isValidRecord(record)) return
+  await withStore('readwrite', (s) => s.put({ ...record, displayName: trimmed }))
 }
 
 /** Remove one entry. Never rejects. */

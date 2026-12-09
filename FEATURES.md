@@ -44,3 +44,10 @@ Other
 
 
 > ✅ DONE — Custom theme sphere in Settings with a colour wheel for note, sharp and letter colours; built-in themes now darken sharps to 45% so they stand out.
+
+
+> ✅ DONE — Song library: every MIDI you open is kept (up to 500) and listed in the open-MIDI screen with search, rename and delete.
+
+> ✅ DONE — midee logo as the app icon.
+
+> ✅ DONE — Signed 1.0 release on GitHub instead of the debug build.

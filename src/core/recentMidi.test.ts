@@ -163,6 +163,18 @@ describe('recentMidi', () => {
       expect(store.records.size).toBe(MAX_RECENTS)
     })
 
+    it('renames an entry and ignores a blank name', async () => {
+      const { listRecents, rememberRecent, renameRecent } = await loadModule()
+      await rememberRecent(midiFile('alpha'), midiFixture('alpha'))
+      const id = (await listRecents())[0]?.id ?? ''
+
+      await renameRecent(id, '  Moonlight Sonata  ')
+      expect((await listRecents())[0]?.displayName).toBe('Moonlight Sonata')
+
+      await renameRecent(id, '   ')
+      expect((await listRecents())[0]?.displayName).toBe('Moonlight Sonata')
+    })
+
     it('forgets an entry on request', async () => {
       const { forgetRecent, listRecents, rememberRecent } = await loadModule()
       await rememberRecent(midiFile('alpha'), midiFixture('alpha'))

@@ -165,6 +165,7 @@ function RecentCard(props: {
 // ── Grid ──────────────────────────────────────────────────────────────────
 
 interface GridProps {
+  includeRecents: boolean
   onSelectSample: (sampleId: string) => void
   onSelectRecent: (recentId: string) => void
   onContents: (kind: GridContents) => void
@@ -181,7 +182,7 @@ function SamplesGridView(props: GridProps) {
     SAMPLES.slice(0, Math.max(0, TOTAL_SLOTS - visibleRecents().length))
 
   const refresh = (): void => {
-    void listRecents().then((list) => {
+    void (props.includeRecents ? listRecents() : Promise.resolve([])).then((list) => {
       setRecents(list)
       // Report what the row actually ended up holding, not just how many
       // recents exist — a host that says "or explore a sample" would be lying
@@ -223,6 +224,8 @@ function SamplesGridView(props: GridProps) {
 export type GridContents = 'samples' | 'mixed' | 'recents'
 
 export interface SamplesGridOptions {
+  /** Off where a full library list already shows the recents. Default on. */
+  includeRecents?: boolean
   onSelectSample: (sampleId: string) => void
   onSelectRecent: (recentId: string) => void
   /** Fired whenever recents are (re)loaded — hosts use it to swap their section label. */
@@ -240,6 +243,7 @@ export class SamplesGrid {
     this.disposeRoot = render(
       () => (
         <SamplesGridView
+          includeRecents={opts.includeRecents ?? true}
           onSelectSample={opts.onSelectSample}
           onSelectRecent={opts.onSelectRecent}
           onContents={(kind) => opts.onContents?.(kind)}
